@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -32,6 +33,9 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			if hosts := vercelHosts(); len(hosts) > 0 {
+				m.Replace(middleware.TrustHosts{Hosts: hosts})
+			}
 			m.Web.Append(auth.Session[models.User]{Username: "username"})
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
@@ -94,4 +98,16 @@ func sharedUser(user *models.User) any {
 	shared["two_factor_enabled"] = false
 
 	return shared
+}
+
+// vercelHosts lists the hosts a Vercel deployment answers on: its own URL,
+// its branch URL, and the project's production URL.
+func vercelHosts() []string {
+	var hosts []string
+	for _, key := range []string{"VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL", "VERCEL_BRANCH_URL"} {
+		if host := os.Getenv(key); host != "" {
+			hosts = append(hosts, host)
+		}
+	}
+	return hosts
 }
