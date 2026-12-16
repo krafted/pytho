@@ -20,7 +20,7 @@
                 <div class="flex items-center justify-end -mr-2 space-x-2">
                     <slot name="header-right-actions" />
 
-                    <x-header-tooltip label="Search">
+                    <x-header-tooltip label="Search" shortcut="K">
                         <button
                             id="searchButton"
                             class="

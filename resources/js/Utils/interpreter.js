@@ -229,6 +229,141 @@ async function installTurtle(pyodide) {
     pyodide.FS.writeFile(`${sitePackages}/turtle.py`, await alias.text());
 }
 
+// basthon-turtle's SVG snapshot already describes the whole drawing as SMIL
+// animations: lines grow from their start to their end, and the turtle moves
+// and turns along with them, each step starting when the previous one ends
+// ("<id>.end"). Two things stop that from playing as inserted:
+//   1. The snapshot's serializer lowercases attribute names (attributename),
+//      and SVG animation attributes are case-sensitive.
+//   2. The snapshot drops the timing animation (id "<scene>_0", begin="0s")
+//      that starts the chain, so nothing ever begins.
+// Parsing as XML keeps the names we restore, and putting the timing animation
+// back lets the drawing animate like classic turtle. turtle.speed() is already
+// baked into the durations (speed 0 uses 1ms steps, i.e. instant).
+const turtleAnimationTags = new Set([
+    "animate",
+    "animatetransform",
+    "animatemotion",
+    "set",
+]);
+const turtleAttributeNames = {
+    attributename: "attributeName",
+    attributetype: "attributeType",
+    preserveaspectratio: "preserveAspectRatio",
+    repeatcount: "repeatCount",
+    repeatdur: "repeatDur",
+    calcmode: "calcMode",
+    keytimes: "keyTimes",
+    keysplines: "keySplines",
+};
+
+// Long drawings are sped up so the whole animation stays within this.
+const turtleMaxAnimationMs = 10000;
+
+function parseTurtleDuration(value) {
+    if (!value) return 0;
+    const match = /^\s*([\d.]+)\s*(ms|s|min)?\s*$/.exec(value);
+    if (!match) return 0;
+    const n = parseFloat(match[1]);
+    if (match[2] === "ms") return n;
+    if (match[2] === "min") return n * 60000;
+    return n * 1000;
+}
+
+function formatTurtleDuration(ms) {
+    return Math.max(ms, 0.001).toFixed(3) + "ms";
+}
+
+function animateTurtleDrawing(target, svgText) {
+    const doc = new DOMParser().parseFromString(svgText, "image/svg+xml");
+    const svg = doc.documentElement;
+    if (!svg || svg.nodeName !== "svg" || doc.querySelector("parsererror")) {
+        target.innerHTML = svgText;
+        finishTurtleDrawing(target);
+        return;
+    }
+
+    const animations = [...svg.querySelectorAll("*")].filter((el) =>
+        turtleAnimationTags.has(el.tagName.toLowerCase())
+    );
+    for (const el of [svg, ...svg.querySelectorAll("*")]) {
+        for (const attr of [...el.attributes]) {
+            const fixed = turtleAttributeNames[attr.name];
+            if (fixed) {
+                el.removeAttribute(attr.name);
+                el.setAttribute(fixed, attr.value);
+            }
+        }
+    }
+
+    // Find the missing timing animation's id from the ".end" references.
+    const ids = new Set(
+        animations.map((a) => a.getAttribute("id")).filter(Boolean)
+    );
+    const missing = new Set();
+    for (const animation of animations) {
+        const begin = animation.getAttribute("begin") || "";
+        for (const part of begin.split(";")) {
+            const ref = /^([\w.-]+)\.(end|begin)/.exec(part.trim());
+            if (ref && !ids.has(ref[1])) missing.add(ref[1]);
+        }
+    }
+    for (const id of missing) {
+        const timing = doc.createElementNS("http://www.w3.org/2000/svg", "animate");
+        timing.setAttribute("id", id);
+        timing.setAttribute("attributeName", "opacity");
+        timing.setAttribute("begin", "0s");
+        timing.setAttribute("dur", "1ms");
+        timing.setAttribute("fill", "freeze");
+        svg.insertBefore(timing, svg.firstChild);
+        animations.push(timing);
+    }
+
+    capTurtleAnimation(animations);
+
+    target.replaceChildren(document.importNode(svg, true));
+}
+
+// Estimate when the last animation ends by following the begin chain, and
+// scale every duration down by the same factor if that exceeds the cap.
+function capTurtleAnimation(animations) {
+    const byId = new Map();
+    for (const a of animations) {
+        const id = a.getAttribute("id");
+        if (id) byId.set(id, a);
+    }
+    const ends = new Map();
+    const endOf = (a, seen = new Set()) => {
+        if (ends.has(a)) return ends.get(a);
+        if (seen.has(a)) return 0;
+        seen.add(a);
+        let start = 0;
+        const begin = (a.getAttribute("begin") || "0s").split(";")[0].trim();
+        const ref = /^([\w.-]+)\.(end|begin)/.exec(begin);
+        if (ref && byId.has(ref[1])) {
+            const other = byId.get(ref[1]);
+            const otherEnd = endOf(other, seen);
+            start =
+                ref[2] === "end"
+                    ? otherEnd
+                    : otherEnd - parseTurtleDuration(other.getAttribute("dur"));
+        } else if (!ref) {
+            start = parseTurtleDuration(begin);
+        }
+        const end = start + parseTurtleDuration(a.getAttribute("dur"));
+        ends.set(a, end);
+        return end;
+    };
+    let total = 0;
+    for (const a of animations) total = Math.max(total, endOf(a));
+    if (total <= turtleMaxAnimationMs) return;
+    const factor = turtleMaxAnimationMs / total;
+    for (const a of animations) {
+        const dur = parseTurtleDuration(a.getAttribute("dur"));
+        if (dur > 0) a.setAttribute("dur", formatTurtleDuration(dur * factor));
+    }
+}
+
 // basthon-turtle's SVG snapshot stores each line at its start point and moves
 // it to its end point with SMIL animation, which does not play when the SVG is
 // inserted with innerHTML. Apply each animation's final value instead.
@@ -366,8 +501,7 @@ for _name in [m for m in sys.modules if m == "turtle" or m == "basthon" or m.sta
                                 "import turtle as _t; _t.Screen()._svg_snapshot()"
                             );
                             if (target) {
-                                target.innerHTML = svg;
-                                finishTurtleDrawing(target);
+                                animateTurtleDrawing(target, svg);
                                 const el = target.querySelector("svg");
                                 if (el) {
                                     el.style.maxWidth = "100%";

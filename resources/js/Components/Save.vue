@@ -1,5 +1,5 @@
 <template>
-    <x-header-tooltip label="Save">
+    <x-header-tooltip label="Save" shortcut="S">
     <button
         class="
             flex
