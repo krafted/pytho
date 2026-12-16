@@ -289,7 +289,7 @@ export default {
         const form = useForm({
             slug: props.isCreator ? props.pen?.slug || props.slug : props.slug,
             title: props.pen?.title || "Untitled",
-            content: props.pen?.content || defaultContent,
+            content: props.pen?.content || defaultContent(),
             description: props.pen?.description,
             visibility: props.pen?.visibility || "public",
         });

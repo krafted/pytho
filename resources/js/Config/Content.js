@@ -49,7 +49,8 @@ for i in range(10, randint(10, 50)):
   `,
 ];
 
-export default String.raw`"""
+// Picked per call so every visit to the try page gets a fresh random example.
+export default () => String.raw`"""
 Welcome to Pytho!
 ---
 In this environment, you can create and share
