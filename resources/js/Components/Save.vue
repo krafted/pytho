@@ -1,4 +1,5 @@
 <template>
+    <x-header-tooltip label="Save">
     <button
         class="
             flex
@@ -11,8 +12,7 @@
             bg-white
             dark:bg-gray-900 dark:border-gray-900
             rounded-md
-            group
-            hover:w-auto hover:bg-gray-200
+            hover:bg-gray-200
             dark:hover:bg-gray-1000
             focus:bg-gray-200
             dark:focus:bg-gray-1000
@@ -24,19 +24,11 @@
             dark:hover:text-gray-200
             focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200
             dark:focus:ring-offset-gray-900
-            focus:ring-primary-500 focus:outline-none focus:w-auto
+            focus:ring-primary-500 focus:outline-none
         "
-        :title="isMac ? '⌘S' : '⌃S'"
+        aria-label="Save"
         @click="show = true"
     >
-        <span class="sr-only">Save</span>
-
-        <span
-            v-if="!isMobile"
-            class="flex-shrink-0 hidden mr-2 text-sm  group-hover:inline group-focus:inline"
-        >
-            Save
-        </span>
 
         <svg
             class="w-5 h-5"
@@ -68,12 +60,13 @@
                     rounded-full
                     bottom-0.5
                     inline-block
-                    group-hover:hidden
                 "
                 :class="error ? 'bg-red-500' : 'bg-primary-500'"
             />
         </transition>
     </button>
+
+    </x-header-tooltip>
 
     <x-modal :show="show" type="form" @close="show = false" @submitted="save">
         <template #icon>
@@ -207,6 +200,7 @@ import XButton from "@/Components/Button";
 import XDangerButton from "@/Components/DangerButton";
 import XModal from "@/Components/Modal";
 import XSecondaryButton from "@/Components/SecondaryButton";
+import XHeaderTooltip from "@/Components/HeaderTooltip.vue";
 import {
     inject,
     nextTick,
@@ -231,6 +225,7 @@ export default {
         XDangerButton,
         XModal,
         XSecondaryButton,
+        XHeaderTooltip,
     },
     setup(props, { emit }) {
         const page = usePage();

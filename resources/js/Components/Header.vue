@@ -20,63 +20,58 @@
                 <div class="flex items-center justify-end -mr-2 space-x-2">
                     <slot name="header-right-actions" />
 
-                    <button
-                        id="searchButton"
-                        class="
-                            md:hidden
-                            flex
-                            items-center
-                            justify-center
-                            p-2.5
-                            text-gray-600
-                            dark:text-gray-400
-                            border border-white
-                            bg-white
-                            dark:bg-gray-900 dark:border-gray-900
-                            rounded-md
-                            group
-                            hover:w-auto hover:bg-gray-200
-                            dark:hover:bg-gray-1000
-                            focus:bg-gray-200
-                            dark:focus:bg-gray-1000
-                            focus:border-gray-300
-                            dark:focus:border-gray-600
-                            hover:border-gray-300
-                            dark:hover:border-gray-600
-                            hover:text-gray-900
-                            dark:hover:text-gray-200
-                            focus:ring-2
-                            focus:ring-offset-2
-                            focus:ring-offset-gray-200
-                            dark:focus:ring-offset-gray-900
-                            focus:ring-primary-500
-                            focus:outline-none
-                            focus:w-auto
-                        "
-                        @click="showSearch = true"
-                    >
-                        <span
-                            v-if="!isMobile"
-                            class="flex-shrink-0 hidden mr-2 text-sm  group-hover:inline group-focus:inline"
+                    <x-header-tooltip label="Search">
+                        <button
+                            id="searchButton"
+                            class="
+                                md:hidden
+                                flex
+                                items-center
+                                justify-center
+                                p-2.5
+                                text-gray-600
+                                dark:text-gray-400
+                                border border-white
+                                bg-white
+                                dark:bg-gray-900 dark:border-gray-900
+                                rounded-md
+                                hover:bg-gray-200
+                                dark:hover:bg-gray-1000
+                                focus:bg-gray-200
+                                dark:focus:bg-gray-1000
+                                focus:border-gray-300
+                                dark:focus:border-gray-600
+                                hover:border-gray-300
+                                dark:hover:border-gray-600
+                                hover:text-gray-900
+                                dark:hover:text-gray-200
+                                focus:ring-2
+                                focus:ring-offset-2
+                                focus:ring-offset-gray-200
+                                dark:focus:ring-offset-gray-900
+                                focus:ring-primary-500
+                                focus:outline-none
+                            "
+                            aria-label="Search"
+                            @click="showSearch = true"
                         >
-                            Search
-                        </span>
 
-                        <svg
-                            class="w-5 h-5"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                            />
-                        </svg>
-                    </button>
+                            <svg
+                                class="w-5 h-5"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                />
+                            </svg>
+                        </button>
+                    </x-header-tooltip>
 
                     <!-- Teams Dropdown -->
                     <x-dropdown
@@ -88,60 +83,55 @@
                         width="48"
                     >
                         <template #trigger>
-                            <button
-                                class="
-                                    flex
-                                    items-center
-                                    justify-center
-                                    p-2.5
-                                    text-gray-600
-                                    dark:text-gray-400
-                                    border border-white
-                                    bg-white
-                                    dark:bg-gray-900 dark:border-gray-900
-                                    rounded-md
-                                    group
-                                    hover:w-auto hover:bg-gray-200
-                                    dark:hover:bg-gray-1000
-                                    focus:bg-gray-200
-                                    dark:focus:bg-gray-1000
-                                    focus:border-gray-300
-                                    dark:focus:border-gray-600
-                                    hover:border-gray-300
-                                    dark:hover:border-gray-600
-                                    hover:text-gray-900
-                                    dark:hover:text-gray-200
-                                    focus:ring-2
-                                    focus:ring-offset-2
-                                    focus:ring-offset-gray-200
-                                    dark:focus:ring-offset-gray-900
-                                    focus:ring-primary-500
-                                    focus:outline-none
-                                    focus:w-auto
-                                "
-                            >
-                                <span
-                                    v-if="!isMobile"
-                                    class="flex-shrink-0 hidden mr-2 text-sm  group-hover:inline group-focus:inline"
+                            <x-header-tooltip label="Team">
+                                <button
+                                    class="
+                                        flex
+                                        items-center
+                                        justify-center
+                                        p-2.5
+                                        text-gray-600
+                                        dark:text-gray-400
+                                        border border-white
+                                        bg-white
+                                        dark:bg-gray-900 dark:border-gray-900
+                                        rounded-md
+                                        hover:bg-gray-200
+                                        dark:hover:bg-gray-1000
+                                        focus:bg-gray-200
+                                        dark:focus:bg-gray-1000
+                                        focus:border-gray-300
+                                        dark:focus:border-gray-600
+                                        hover:border-gray-300
+                                        dark:hover:border-gray-600
+                                        hover:text-gray-900
+                                        dark:hover:text-gray-200
+                                        focus:ring-2
+                                        focus:ring-offset-2
+                                        focus:ring-offset-gray-200
+                                        dark:focus:ring-offset-gray-900
+                                        focus:ring-primary-500
+                                        focus:outline-none
+                                    "
+                                    aria-label="Team"
                                 >
-                                    Team
-                                </span>
 
-                                <svg
-                                    class="w-5 h-5"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                                    />
-                                </svg>
-                            </button>
+                                    <svg
+                                        class="w-5 h-5"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                                        />
+                                    </svg>
+                                </button>
+                            </x-header-tooltip>
                         </template>
 
                         <template #content>
@@ -222,60 +212,55 @@
 
                     <x-dropdown align="right" width="48">
                         <template #trigger>
-                            <button
-                                class="
-                                    flex
-                                    items-center
-                                    justify-center
-                                    p-2.5
-                                    text-gray-600
-                                    dark:text-gray-400
-                                    border border-white
-                                    bg-white
-                                    dark:bg-gray-900 dark:border-gray-900
-                                    rounded-md
-                                    group
-                                    hover:w-auto hover:bg-gray-200
-                                    dark:hover:bg-gray-1000
-                                    focus:bg-gray-200
-                                    dark:focus:bg-gray-1000
-                                    focus:border-gray-300
-                                    dark:focus:border-gray-600
-                                    hover:border-gray-300
-                                    dark:hover:border-gray-600
-                                    hover:text-gray-900
-                                    dark:hover:text-gray-200
-                                    focus:ring-2
-                                    focus:ring-offset-2
-                                    focus:ring-offset-gray-200
-                                    dark:focus:ring-offset-gray-900
-                                    focus:ring-primary-500
-                                    focus:outline-none
-                                    focus:w-auto
-                                "
-                            >
-                                <span
-                                    v-if="!isMobile"
-                                    class="flex-shrink-0 hidden mr-2 text-sm  group-hover:inline group-focus:inline"
+                            <x-header-tooltip label="Menu">
+                                <button
+                                    class="
+                                        flex
+                                        items-center
+                                        justify-center
+                                        p-2.5
+                                        text-gray-600
+                                        dark:text-gray-400
+                                        border border-white
+                                        bg-white
+                                        dark:bg-gray-900 dark:border-gray-900
+                                        rounded-md
+                                        hover:bg-gray-200
+                                        dark:hover:bg-gray-1000
+                                        focus:bg-gray-200
+                                        dark:focus:bg-gray-1000
+                                        focus:border-gray-300
+                                        dark:focus:border-gray-600
+                                        hover:border-gray-300
+                                        dark:hover:border-gray-600
+                                        hover:text-gray-900
+                                        dark:hover:text-gray-200
+                                        focus:ring-2
+                                        focus:ring-offset-2
+                                        focus:ring-offset-gray-200
+                                        dark:focus:ring-offset-gray-900
+                                        focus:ring-primary-500
+                                        focus:outline-none
+                                    "
+                                    aria-label="Menu"
                                 >
-                                    Menu
-                                </span>
 
-                                <svg
-                                    class="w-5 h-5"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
-                                    />
-                                </svg>
-                            </button>
+                                    <svg
+                                        class="w-5 h-5"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            d="M4 6h16M4 12h16M4 18h16"
+                                        />
+                                    </svg>
+                                </button>
+                            </x-header-tooltip>
                         </template>
 
                         <template #content>
@@ -428,6 +413,7 @@
 
 <script>
 import XDropdown from "@/Components/Dropdown";
+import XHeaderTooltip from "@/Components/HeaderTooltip.vue";
 import XDropdownLink from "@/Components/DropdownLink";
 import XLogo from "@/Components/Logo";
 import XPreferences from "@/Components/Preferences";
@@ -439,6 +425,7 @@ import { router as Inertia } from "@inertiajs/vue3";
 export default {
     components: {
         XDropdown,
+        XHeaderTooltip,
         XDropdownLink,
         XLogo,
         XPreferences,

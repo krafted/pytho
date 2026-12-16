@@ -9,6 +9,54 @@
                 {{ message }}
             </f-action-message>
 
+            <x-header-tooltip label="Create">
+                <button
+                    class="
+                        flex
+                        items-center
+                        justify-center
+                        p-2.5
+                        text-gray-600
+                        dark:text-gray-400
+                        border border-white
+                        bg-white
+                        dark:bg-gray-900 dark:border-gray-900
+                        rounded-md
+                        hover:bg-gray-200
+                        dark:hover:bg-gray-1000
+                        focus:bg-gray-200
+                        dark:focus:bg-gray-1000
+                        focus:border-gray-300
+                        dark:focus:border-gray-600
+                        hover:border-gray-300
+                        dark:hover:border-gray-600
+                        hover:text-gray-900
+                        dark:hover:text-gray-200
+                        focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200
+                        dark:focus:ring-offset-gray-900
+                        focus:ring-primary-500 focus:outline-none
+                    "
+                    aria-label="Create"
+                    @click="create"
+                >
+
+                    <svg
+                        class="w-5 h-5"
+                        xmlns="http://www.w3.org/2000/svg"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                    >
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                    </svg>
+                </button>
+            </x-header-tooltip>
+
             <button
                 class="
                     flex
@@ -21,8 +69,7 @@
                     bg-white
                     dark:bg-gray-900 dark:border-gray-900
                     rounded-md
-                    group
-                    hover:w-auto hover:bg-gray-200
+                    hover:bg-gray-200
                     dark:hover:bg-gray-1000
                     focus:bg-gray-200
                     dark:focus:bg-gray-1000
@@ -34,73 +81,14 @@
                     dark:hover:text-gray-200
                     focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200
                     dark:focus:ring-offset-gray-900
-                    focus:ring-primary-500 focus:outline-none focus:w-auto
-                "
-                @click="create"
-            >
-                <span class="sr-only">Create</span>
-
-                <span
-                    v-if="!isMobile"
-                    class="flex-shrink-0 hidden mr-2 text-sm  group-hover:inline group-focus:inline"
-                >
-                    Create
-                </span>
-
-                <svg
-                    class="w-5 h-5"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                >
-                    <path
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                </svg>
-            </button>
-
-            <button
-                class="
-                    flex
-                    items-center
-                    justify-center
-                    p-2.5
-                    text-gray-600
-                    dark:text-gray-400
-                    border border-white
-                    bg-white
-                    dark:bg-gray-900 dark:border-gray-900
-                    rounded-md
-                    group
-                    hover:w-auto hover:bg-gray-200
-                    dark:hover:bg-gray-1000
-                    focus:bg-gray-200
-                    dark:focus:bg-gray-1000
-                    focus:border-gray-300
-                    dark:focus:border-gray-600
-                    hover:border-gray-300
-                    dark:hover:border-gray-600
-                    hover:text-gray-900
-                    dark:hover:text-gray-200
-                    focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-200
-                    dark:focus:ring-offset-gray-900
-                    focus:ring-primary-500 focus:outline-none focus:w-auto
+                    focus:ring-primary-500 focus:outline-none
                 "
                 :title="isMac ? '⌘↩︎' : '⌃↩︎'"
                 @click="run"
             >
                 <span class="sr-only">Run</span>
 
-                <span
-                    v-if="!isMobile"
-                    class="flex-shrink-0 hidden mr-2 text-sm  group-hover:inline group-focus:inline"
-                >
-                    Run
-                </span>
+                <span class="flex-shrink-0 mr-2 text-sm">Run</span>
 
                 <svg
                     class="w-5 h-5"
@@ -236,6 +224,7 @@
 import FActionMessage from "@/Components/Form/ActionMessage";
 import LApp from "@/Layouts/App";
 import XDetails from "@/Components/Details";
+import XHeaderTooltip from "@/Components/HeaderTooltip.vue";
 import XEditor from "@/Components/Editor";
 import XOutput from "@/Components/Output";
 import XSave from "@/Components/Save";
@@ -276,6 +265,7 @@ export default {
         FActionMessage,
         LApp,
         XDetails,
+        XHeaderTooltip,
         XEditor,
         XOutput,
         XSave,
