@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io/fs"
 	"os"
 	"path/filepath"
 
@@ -12,6 +13,10 @@ import (
 // viteManifest holds the Vite build manifest in Vercel builds; see
 // vercel_manifest.go.
 var viteManifest []byte
+
+// viteBuild holds the whole Vite build in Vercel builds; see
+// vercel_manifest.go.
+var viteBuild fs.FS
 
 func main() {
 	if os.Getenv("VERCEL") != "" && len(os.Args) == 1 {
@@ -73,14 +78,42 @@ func prepareBasePath() string {
 		return ""
 	}
 	base := "/tmp/pytho"
-	build := filepath.Join(base, "public", "build")
-	for _, dir := range []string{build, filepath.Join(base, "storage", "logs"), filepath.Join(base, "storage", "app")} {
+	for _, dir := range []string{filepath.Join(base, "storage", "logs"), filepath.Join(base, "storage", "app")} {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return ""
 		}
+	}
+	if viteBuild != nil {
+		if err := extractBuild(viteBuild, base); err != nil {
+			return ""
+		}
+		return base
+	}
+	build := filepath.Join(base, "public", "build")
+	if err := os.MkdirAll(build, 0o755); err != nil {
+		return ""
 	}
 	if err := os.WriteFile(filepath.Join(build, "manifest.json"), viteManifest, 0o644); err != nil {
 		return ""
 	}
 	return base
+}
+
+// extractBuild writes the embedded Vite build under base, keeping its
+// public/build paths.
+func extractBuild(build fs.FS, base string) error {
+	return fs.WalkDir(build, "public/build", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(base, filepath.FromSlash(path))
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		contents, err := fs.ReadFile(build, path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, contents, 0o644)
+	})
 }
