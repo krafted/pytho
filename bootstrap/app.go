@@ -1,0 +1,97 @@
+package bootstrap
+
+import (
+	"os"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/auth"
+	"go.laravel.com/config"
+	"go.laravel.com/db"
+	"go.laravel.com/db/sqlite"
+	"go.laravel.com/inertia"
+	"go.laravel.com/web"
+
+	"app/commands"
+	"app/database/migrations"
+	"app/database/schema"
+	"app/database/seeders"
+	"app/jobs"
+	"app/listeners"
+	"app/models"
+	"app/resources"
+	"app/routes"
+	"app/services"
+)
+
+func Options() laravel.Options {
+	return laravel.Options{
+		Routes: laravel.Routes{
+			Web:      routes.Web,
+			API:      routes.API,
+			Channels: routes.Channels,
+			Health:   "/up",
+		},
+		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Web.Append(auth.Session[models.User]{Username: "username"})
+			m.Web.Append(inertia.Middleware{
+				Share:     share,
+				ErrorPage: "Error",
+			})
+		},
+		Views: resources.Views,
+
+		Drivers:    []db.Driver{sqlite.Driver},
+		Migrations: migrations.All,
+		Schema:     schema.Dumps,
+		Seeders:    seeders.All,
+		Searchable: []any{models.Pen{}, models.User{}},
+
+		Commands:  commands.All,
+		Schedule:  commands.Schedule,
+		Listeners: listeners.All,
+		Jobs:      jobs.All,
+
+		Services: laravel.BuildServices(services.New),
+	}
+}
+
+// share mirrors the props the Vue pages read from Jetstream and Socialstream...
+func share(r *web.Request) (inertia.Props, error) {
+	user := models.CurrentUser(r)
+
+	return inertia.Props{
+		"appUrl": config.From(r).App.URL,
+		"status": r.Session().Get("status"),
+		"user":   sharedUser(user),
+		"jetstream": map[string]any{
+			"canCreateTeams":                   false,
+			"canManageTwoFactorAuthentication": false,
+			"canUpdatePassword":                true,
+			"canUpdateProfileInformation":      true,
+			"flash":                            map[string]any{},
+			"hasAccountDeletionFeatures":       false,
+			"hasApiFeatures":                   false,
+			"hasTeamFeatures":                  false,
+			"managesProfilePhotos":             false,
+		},
+		"socialstream": map[string]any{
+			"show":              os.Getenv("GITHUB_CLIENT_ID") != "",
+			"providers":         []string{"github"},
+			"hasPassword":       user != nil && user.HasPassword(),
+			"canRemoveAccounts": false,
+			"connectedAccounts": []any{},
+		},
+	}, nil
+}
+
+func sharedUser(user *models.User) any {
+	if user == nil {
+		return nil
+	}
+
+	shared := user.Public()
+	shared["email"] = user.Email
+	shared["two_factor_enabled"] = false
+
+	return shared
+}

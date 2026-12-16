@@ -1,1 +1,0 @@
-import{I as e,v as t,x as n}from"./main-DjwGMphg.js";import{t as r}from"./_plugin-vue_export-helper-BDNMzG2s.js";var i={},a={class:`hidden sm:block`},o=r(i,[[`render`,function(r,i){return e(),n(`div`,a,[...i[0]||=[t(`div`,{class:`py-8`},[t(`div`,{class:`border-t border-gray-100 dark:border-gray-800`})],-1)]])}]]);export{o as t};
