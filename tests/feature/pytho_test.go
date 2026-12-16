@@ -86,3 +86,19 @@ func TestPrivatePensAreHiddenFromOthers(t *testing.T) {
 	other := client.Create(factories.User)
 	client.ActingAs(&other).Get("/secret").AssertForbidden()
 }
+
+func TestRegisterPageOffersTheTermsCheckbox(t *testing.T) {
+	tests.New(t).Get("/register").AssertOK().AssertInertia("Auth/Register").
+		AssertProp("jetstream.hasTermsAndPrivacyPolicyFeature", true)
+}
+
+func TestRegistrationRequiresAcceptingTheTerms(t *testing.T) {
+	client := tests.New(t)
+	client.Post("/register", url.Values{
+		"name":                  {"Grace Hopper"},
+		"username":              {"grace"},
+		"email":                 {"grace@example.com"},
+		"password":              {"password123"},
+		"password_confirmation": {"password123"},
+	}).AssertGuest()
+}

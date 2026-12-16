@@ -82,6 +82,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			"flash":                            map[string]any{},
 			"hasAccountDeletionFeatures":       false,
 			"hasApiFeatures":                   false,
+			"hasTermsAndPrivacyPolicyFeature":  true,
 			"hasTeamFeatures":                  false,
 			"managesProfilePhotos":             false,
 		},
