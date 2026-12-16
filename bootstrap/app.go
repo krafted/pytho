@@ -101,13 +101,19 @@ func sharedUser(user *models.User) any {
 }
 
 // vercelHosts lists the hosts a Vercel deployment answers on: its own URL,
-// its branch URL, and the project's production URL.
+// its branch URL, the project's production URL, and the custom domain.
 func vercelHosts() []string {
 	var hosts []string
 	for _, key := range []string{"VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL", "VERCEL_BRANCH_URL"} {
 		if host := os.Getenv(key); host != "" {
 			hosts = append(hosts, host)
 		}
+	}
+	if len(hosts) > 0 {
+		// The production custom domain and its www alias.
+		// pytho-go.vercel.app is listed because VERCEL_PROJECT_PRODUCTION_URL
+		// becomes the custom domain once one is attached.
+		hosts = append(hosts, "pytho.app", "www.pytho.app", "pytho-go.vercel.app")
 	}
 	return hosts
 }
