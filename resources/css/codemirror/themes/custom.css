@@ -1,5 +1,6 @@
 .cm-s-custom.CodeMirror {
-  @apply bg-white dark:bg-gray-900 text-gray-400 text-inherit;
+  @apply bg-white dark:bg-gray-900 text-gray-400;
+  font-size: inherit;
 }
 
 .cm-s-custom .CodeMirror-gutters {

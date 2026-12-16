@@ -36,6 +36,12 @@ func Options() laravel.Options {
 			if hosts := vercelHosts(); len(hosts) > 0 {
 				m.Replace(middleware.TrustHosts{Hosts: hosts})
 			}
+			if os.Getenv("VERCEL") != "" {
+				// Vercel terminates TLS and forwards over HTTP, so trust its
+				// X-Forwarded-Proto; otherwise redirects point at http:// and
+				// browsers block them as mixed content (e.g. saving while logged out).
+				m.Proxies = []string{"*"}
+			}
 			m.Web.Append(auth.Session[models.User]{Username: "username"})
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
