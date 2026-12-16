@@ -51,7 +51,7 @@ func (u User) HasPassword() bool {
 
 func (u User) ProfilePhotoURL() string {
 	if u.ProfilePhotoPath != nil && *u.ProfilePhotoPath != "" {
-		return *u.ProfilePhotoPath
+		return "/profile-photos/" + strconv.FormatInt(u.ID, 10) + "?v=" + url.QueryEscape(*u.ProfilePhotoPath)
 	}
 
 	return "https://ui-avatars.com/api/?name=" + url.QueryEscape(u.Name) + "&color=FFFFFF&background=000000&size=512"

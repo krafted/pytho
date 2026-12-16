@@ -84,7 +84,7 @@ func share(r *web.Request) (inertia.Props, error) {
 			"hasApiFeatures":                   false,
 			"hasTermsAndPrivacyPolicyFeature":  true,
 			"hasTeamFeatures":                  false,
-			"managesProfilePhotos":             false,
+			"managesProfilePhotos":             true,
 		},
 		"socialstream": map[string]any{
 			"show":              os.Getenv("GITHUB_CLIENT_ID") != "",
@@ -104,6 +104,7 @@ func sharedUser(user *models.User) any {
 	shared := user.Public()
 	shared["email"] = user.Email
 	shared["two_factor_enabled"] = false
+	shared["profile_photo_path"] = user.ProfilePhotoPath
 
 	return shared
 }

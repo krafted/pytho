@@ -20,6 +20,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/terms", legal.Terms).Name("terms.show")
 	route.Get("/privacy", legal.Privacy).Name("privacy.show")
 	route.Get("/search", search.Index).Name("search.index")
+	route.Get("/profile-photos/{user}", settings.ShowPhoto).Name("profile-photos.show")
 
 	route.Middleware(auth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/login", sessions.Create).Name("login")
@@ -41,6 +42,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/settings/advanced", settings.Advanced).Name("settings.advanced.show")
 		route.Put("/user/profile-information", settings.UpdateProfile).Name("user-profile-information.update")
 		route.Put("/user/password", settings.UpdatePassword).Name("user-password.update")
+		route.Delete("/user/profile-photo", settings.DeletePhoto).Name("current-user-photo.destroy")
+		route.Delete("/user", settings.Destroy).Name("current-user.destroy")
 
 		route.Post("/", pens.Store).Name("pen.store")
 		route.Put("/{pen}", pens.Update).Name("pen.update")

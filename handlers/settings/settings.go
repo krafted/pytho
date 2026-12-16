@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"context"
+
 	"app/models"
 )
 
@@ -30,9 +32,10 @@ func Advanced(r *web.Request) *web.Response {
 }
 
 type ProfileForm struct {
-	Name     string `json:"name"`
-	Username string `json:"username"`
-	Email    string `json:"email" transform:"lowercase"`
+	Name     string      `json:"name"`
+	Username string      `json:"username"`
+	Email    string      `json:"email" transform:"lowercase"`
+	Photo    *web.Upload `json:"photo"`
 }
 
 func UpdateProfile(r *web.Request) *web.Response {
@@ -43,6 +46,7 @@ func UpdateProfile(r *web.Request) *web.Response {
 		rule.Field(&form.Name, rule.Required, rule.Max(255)),
 		rule.Field(&form.Username, rule.Required, rule.AlphaDash, rule.Max(20), model.Unique[models.User]().Ignore(user)),
 		rule.Field(&form.Email, rule.Required, rule.Email, rule.Max(255), model.Unique[models.User]().Ignore(user)),
+		rule.Field(&form.Photo, rule.Image, rule.Max(1024)),
 	)
 	if err != nil {
 		return web.Fail(err)
@@ -53,7 +57,50 @@ func UpdateProfile(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if form.Photo != nil {
+		if err := storePhoto(r, user, form.Photo); err != nil {
+			return web.Fail(err)
+		}
+	}
+
 	return web.Back()
+}
+
+type DeleteAccountForm struct {
+	Password string `json:"password"`
+}
+
+// Destroy deletes the signed-in user's account the way Jetstream's
+// CurrentUserController does: confirm the current password, delete the user
+// (their pens, comments on those pens, and profile photo cascade), log out,
+// and send the browser home...
+func Destroy(r *web.Request) *web.Response {
+	user := models.CurrentUser(r)
+
+	var form DeleteAccountForm
+	err := r.ValidateInto(&form, rule.Field(&form.Password, auth.CurrentPassword))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if _, err := db.Table("sessions").WhereEq("user_id", user.ID).Delete(ctx); err != nil {
+			return err
+		}
+		// Comments this user left on other people's pens cascade with the user,
+		// as do their pens and the comments on them...
+		return model.Delete(ctx, user)
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.Logout(r); err != nil {
+		return web.Fail(err)
+	}
+	inertia.ClearHistory(r)
+
+	return inertia.Location("/")
 }
 
 type PasswordForm struct {

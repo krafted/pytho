@@ -45,7 +45,7 @@ type NewPen struct {
 func (f *NewPen) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Content, rule.Required),
-		rule.Field(&f.Slug, rule.Required, rule.AlphaDash, rule.Max(255), rule.NotIn(reservedSlugs...), model.Unique[models.Pen]()),
+		rule.Field(&f.Slug, rule.Required, rule.AlphaDash, rule.Max(30), rule.NotIn(reservedSlugs...), model.Unique[models.Pen]()),
 		rule.Field(&f.Visibility, rule.Required, rule.In(models.Visibilities...)),
 	)
 }
@@ -137,12 +137,18 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	form, err := r.Validate[PenForm]()
+	var form PenForm
+	err = r.ValidateInto(&form,
+		rule.Field(&form.Content, rule.Required),
+		rule.Field(&form.Slug, rule.Required, rule.AlphaDash, rule.Max(30), rule.NotIn(reservedSlugs...), model.Unique[models.Pen]().Ignore(pen)),
+		rule.Field(&form.Visibility, rule.Required, rule.In(models.Visibilities...)),
+	)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	values := db.Values{
+		"slug":        form.Slug,
 		"title":       form.Title,
 		"description": form.Description,
 		"content":     form.Content,
@@ -152,7 +158,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Redirect("/" + pen.Slug)
+	return web.Redirect("/" + form.Slug)
 }
 
 func Destroy(r *web.Request) *web.Response {
