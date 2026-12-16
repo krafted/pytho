@@ -1,0 +1,9 @@
+basthon-turtle 0.4.1 (https://github.com/m-aciek/basthon-turtle), by Maciej Olko.
+Licensed under GPL-3.0-or-later; see LICENSE in this directory.
+It builds on the GPLv3-licensed Basthon turtle implementation by Romain Casati,
+itself a port of Brython's turtle module.
+
+Unmodified Python sources from the basthon-turtle 0.4.1 wheel on PyPI:
+  basthon/turtle/{__init__,_notebook,_pyodide,_standalone,_startup,svg}.py
+  turtle.py (compatibility alias installed by the wheel)
+Source: https://github.com/m-aciek/basthon-turtle/tree/main

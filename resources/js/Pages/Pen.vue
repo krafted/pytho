@@ -318,11 +318,10 @@ export default {
                     form.content.includes(s)
                 )
             ) {
-                await loadEngine("skulpt");
                 showCanvas.value = true;
                 await nextTick();
                 await runCode(form.content, {
-                    use: "skulpt",
+                    use: "pyodide",
                     canvas: "canvas",
                 });
                 if (error.value) showCanvas.value = false;

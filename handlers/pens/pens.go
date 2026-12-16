@@ -20,7 +20,7 @@ import (
 	"app/support/ago"
 )
 
-var reservedSlugs = []string{"login", "register", "logout", "search", "settings", "terms", "privacy", "user", "oauth", "forgot-password", "build", "pyodide-build-0.15.0", "pwa", "images", "up"}
+var reservedSlugs = []string{"login", "register", "logout", "search", "settings", "terms", "privacy", "user", "oauth", "forgot-password", "build", "pyodide", "basthon-turtle", "pwa", "images", "up"}
 
 type PenForm struct {
 	Slug        string  `json:"slug"`

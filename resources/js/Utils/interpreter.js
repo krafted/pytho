@@ -4,8 +4,20 @@ const defaultPythonEngine = "pyodide";
 
 // Where the Pyodide build is served from. Defaults to the copy vendored in
 // public/; set VITE_PYODIDE_BASE_URL (with a trailing slash) to use a CDN.
-const pyodideBaseUrl =
-    import.meta.env.VITE_PYODIDE_BASE_URL || "/pyodide-build-0.15.0/";
+const pyodideBaseUrl = import.meta.env.VITE_PYODIDE_BASE_URL || "/pyodide/";
+
+// Browser turtle for Pyodide: basthon-turtle (GPL-3.0-or-later), vendored in
+// public/basthon-turtle/. Its Python side sends drawing commands through a JS
+// transport; after a run we show the drawing's SVG snapshot in the canvas.
+const turtleBaseUrl = "/basthon-turtle/";
+const turtlePackageFiles = [
+    "__init__.py",
+    "_notebook.py",
+    "_pyodide.py",
+    "_standalone.py",
+    "_startup.py",
+    "svg.py",
+];
 
 window.pythonRunner = window.pythonRunner || {
     loadedEngines: {},
@@ -40,16 +52,6 @@ window.pythonRunner.isLoadingEngine = function (engine) {
 };
 
 window.pythonRunner.setOptions = function (options) {
-    if ("pythonVersion" in options) {
-        if ("skulpt" in pythonRunner.loadedEngines) {
-            window.Sk.configure({
-                __future__:
-                    options.pythonVersion === 2
-                        ? window.Sk.python2
-                        : window.Sk.python3,
-            });
-        }
-    }
     window.pythonRunner.options = {
         ...window.pythonRunner.options,
         ...options,
@@ -124,10 +126,9 @@ function interpretErrorMessage(error, code, engine) {
 
     if (engine === "pyodide") {
         const lines = error.message.trim().split("\n");
-        const lastLine = lines.pop()(
-            // Get error type
-            ([type, ...message] = lastLine.split(": "))
-        );
+        const lastLine = lines.pop();
+        // Get error type
+        [type, ...message] = lastLine.split(": ");
         message = message.join(": ");
 
         // Get context information if it exists
@@ -169,20 +170,6 @@ function interpretErrorMessage(error, code, engine) {
                 line = codeLines[lineNumber - 1];
             } catch (ex) {}
         }
-    } else if (engine === "skulpt") {
-        // Get error type
-        [type, ...message] = error.split(": ");
-        message = message.join(": ");
-
-        try {
-            let lineInfo;
-            [message, lineInfo] = message.split(" on line ");
-            const extractLineNumber = new RegExp("^([0-9]+)");
-            lineNumber = parseInt(extractLineNumber.exec(lineInfo)[1]);
-
-            // As we now have the line number we can get the line too
-            line = codeLines[lineNumber - 1];
-        } catch (ex) {}
     }
 
     return {
@@ -202,6 +189,70 @@ function interpretErrorMessage(error, code, engine) {
         message,
         type,
     };
+}
+// Formats a value the way Python's print() shows it.
+function reprForPrint(value) {
+    if (value === undefined) return "None"; // Python None arrives as undefined
+    if (value && typeof value === "object" && typeof value.toJs === "function") {
+        const text = value.toString();
+        value.destroy?.();
+        return text;
+    }
+    if (typeof value === "boolean") return value ? "True" : "False";
+    return String(value);
+}
+
+async function installTurtle(pyodide) {
+    // Route turtle drawing commands to a no-op transport; the finished
+    // drawing is read back as SVG after the program ends.
+    pyodide.registerJsModule("basthon_turtle_transport", {
+        emit: () => {},
+        set_event_handler: () => {},
+    });
+    const sitePackages = pyodide.runPython(
+        "import site; site.getsitepackages()[0]"
+    );
+    const files = await Promise.all(
+        turtlePackageFiles.map(async (name) => {
+            const response = await fetch(`${turtleBaseUrl}basthon/turtle/${name}`);
+            if (!response.ok)
+                throw new Error(`Could not load turtle file ${name}`);
+            return [name, await response.text()];
+        })
+    );
+    const alias = await fetch(`${turtleBaseUrl}turtle.py`);
+    if (!alias.ok) throw new Error("Could not load turtle.py");
+    pyodide.FS.mkdirTree(`${sitePackages}/basthon/turtle`);
+    for (const [name, text] of files) {
+        pyodide.FS.writeFile(`${sitePackages}/basthon/turtle/${name}`, text);
+    }
+    pyodide.FS.writeFile(`${sitePackages}/turtle.py`, await alias.text());
+}
+
+// basthon-turtle's SVG snapshot stores each line at its start point and moves
+// it to its end point with SMIL animation, which does not play when the SVG is
+// inserted with innerHTML. Apply each animation's final value instead.
+function finishTurtleDrawing(target) {
+    const animations = [
+        ...target.querySelectorAll("animate, animateTransform"),
+    ];
+    for (const animation of animations) {
+        const parent = animation.parentElement;
+        const to = animation.getAttribute("to");
+        if (!parent || to === null) continue;
+        if (animation.tagName.toLowerCase() === "animatetransform") {
+            const type = animation.getAttribute("type") || "translate";
+            parent.setAttribute("transform", `${type}(${to})`);
+        } else {
+            const name = animation.getAttribute("attributeName");
+            if (name) parent.setAttribute(name, to);
+        }
+    }
+    for (const animation of target.querySelectorAll(
+        "animate, animateTransform, animateMotion"
+    )) {
+        animation.remove();
+    }
 }
 
 window.pythonRunner.loadEngine = async function (
@@ -224,71 +275,55 @@ window.pythonRunner.loadEngine = async function (
     }
 
     switch (engine) {
-        case "pyodide":
+        case "pyodide": {
             window.pythonRunner.loadingEngines.pyodide = [];
             window.pythonRunner.options.onLoading(engine);
 
-            // Pyodide reads its package base URL from this global.
-            window.languagePluginUrl = pyodideBaseUrl;
-            const scriptWasLoaded = await loadScript(
-                `${pyodideBaseUrl}pyodide.js`
-            );
+            let scriptWasLoaded = false;
+            try {
+                scriptWasLoaded = await loadScript(`${pyodideBaseUrl}pyodide.js`);
+            } catch (err) {
+                scriptWasLoaded = false;
+            }
+            if (!scriptWasLoaded) {
+                for (const job of window.pythonRunner.loadingEngines[engine])
+                    await job(true);
+                delete window.pythonRunner.loadingEngines[engine];
+                return false;
+            }
 
-            if (!scriptWasLoaded) return false;
+            const pyodide = await window.loadPyodide({
+                indexURL: pyodideBaseUrl,
+            });
+            window.pyodide = pyodide;
 
-            await window.languagePluginLoader;
-
-            const prettyPrint = (arg) => {
-                switch (typeof arg) {
-                    case "object":
-                        return JSON.stringify(arg);
-                    case "string":
-                        return arg;
-                    case "number":
-                        return arg;
-                    default:
-                        return arg;
+            pyodide.globals.set("print", (...args) => {
+                // Pyodide passes keyword arguments (sep, end, ...) as a plain
+                // object only when the call supplies them.
+                let kwargs = {};
+                const last = args[args.length - 1];
+                if (
+                    args.length &&
+                    last !== null &&
+                    typeof last === "object" &&
+                    Object.getPrototypeOf(last) === Object.prototype &&
+                    ["sep", "end", "file", "flush"].some((k) => k in last)
+                ) {
+                    kwargs = args.pop();
                 }
-            };
-
-            window.pyodide.globals.print = (...args) => {
-                const kwargs = args.pop();
-                let sep = " ";
-                let end = "\n";
-                if (typeof kwargs === "object") {
-                    if ("file" in kwargs) {
-                        delete kwargs["file"];
-                    }
-                    if ("sep" in kwargs) {
-                        sep = kwargs["sep"];
-                        delete kwargs["sep"];
-                        if (sep !== null) {
-                            if (typeof sep !== "string") {
-                                throw new Error("sep must be None or a string");
-                            }
-                        }
-                    }
-                    if ("end" in kwargs) {
-                        end = kwargs["end"];
-                        delete kwargs["end"];
-                        if (end !== null) {
-                            if (typeof end !== "string") {
-                                throw new Error("end must be None or a string");
-                            }
-                        }
-                    }
-                    if (Object.keys(kwargs).length) {
-                        throw new Error("invalid keyword arguments to print()");
-                    }
-                }
-                const content =
-                    args.map((arg) => prettyPrint(arg)).join(sep) + end;
+                const sep =
+                    "sep" in kwargs && kwargs.sep !== null ? kwargs.sep : " ";
+                const end =
+                    "end" in kwargs && kwargs.end !== null ? kwargs.end : "\n";
+                const content = args.map(reprForPrint).join(sep) + end;
                 window.pythonRunner.options.output(content);
-            };
+            });
+
+            let turtleReady = null;
 
             window.pythonRunner.loadedEngines[engine] = {
                 engine,
-                pyodide: window.pyodide,
+                pyodide,
                 predefinedVariables: [],
                 newVariables: [],
                 runCode: async (
@@ -299,6 +334,7 @@ window.pythonRunner.loadEngine = async function (
                         clearVariablesBeforeRun = !window.pythonRunner.options
                             .storeStateBetweenRuns,
                         variables = null,
+                        canvas = null,
                     } = {}
                 ) => {
                     try {
@@ -309,17 +345,42 @@ window.pythonRunner.loadEngine = async function (
                         }
                         if (variables) {
                             Object.entries(variables).forEach(
-                                ([name, value]) =>
-                                    (window.pyodide.globals[name] = value)
+                                ([name, value]) => pyodide.globals.set(name, value)
                             );
                         }
-                        const result = window.pyodide.runPython(code);
+                        if (canvas) {
+                            turtleReady ??= installTurtle(pyodide);
+                            await turtleReady;
+                            // Start each turtle run from a fresh screen.
+                            pyodide.runPython(`import sys
+for _name in [m for m in sys.modules if m == "turtle" or m == "basthon" or m.startswith("basthon.")]:
+    del sys.modules[_name]`);
+                        }
+                        const result = await pyodide.runPythonAsync(code);
+                        if (canvas) {
+                            const target =
+                                typeof canvas === "string"
+                                    ? document.getElementById(canvas)
+                                    : canvas;
+                            const svg = pyodide.runPython(
+                                "import turtle as _t; _t.Screen()._svg_snapshot()"
+                            );
+                            if (target) {
+                                target.innerHTML = svg;
+                                finishTurtleDrawing(target);
+                                const el = target.querySelector("svg");
+                                if (el) {
+                                    el.style.maxWidth = "100%";
+                                    el.style.height = "auto";
+                                }
+                            }
+                        }
                         // Update variables
                         if (updateVariables) {
                             window.pythonRunner.loadedEngines[
                                 engine
                             ].newVariables = Object.keys(
-                                window.pyodide.runPython("vars()")
+                                pyodide.runPython("vars()")
                             )
                                 .filter(
                                     (name) =>
@@ -330,7 +391,7 @@ window.pythonRunner.loadEngine = async function (
                                 .reduce(
                                     (acc, name) => ({
                                         ...acc,
-                                        [name]: window.pyodide.globals[name],
+                                        [name]: pyodide.globals.get(name),
                                     }),
                                     {}
                                 );
@@ -350,15 +411,13 @@ window.pythonRunner.loadEngine = async function (
                         }
                     }
                 },
-                getVariable: async (name) => window.pyodide.globals[name],
+                getVariable: async (name) => pyodide.globals.get(name),
                 getVariables: async (
                     includeValues = false,
                     filter = null,
                     onlyShowNewVariables = true
                 ) => {
-                    let variables = Object.entries(
-                        window.pyodide.runPython("vars()")
-                    );
+                    let variables = Object.entries(pyodide.runPython("vars()"));
                     if (onlyShowNewVariables) {
                         variables = variables.filter(
                             ([name]) =>
@@ -394,7 +453,7 @@ window.pythonRunner.loadEngine = async function (
                 },
                 setVariable: async (name, value) => {
                     try {
-                        window.pyodide.globals[name] = value;
+                        pyodide.globals.set(name, value);
                     } catch (ex) {}
                     window.pythonRunner.loadedEngines[engine].newVariables[
                         name
@@ -403,7 +462,7 @@ window.pythonRunner.loadEngine = async function (
                 setVariables: async (variables) => {
                     Object.entries(variables).forEach(([name, value]) => {
                         try {
-                            window.pyodide.globals[name] = value;
+                            pyodide.globals.set(name, value);
                         } catch (ex) {}
                         window.pythonRunner.loadedEngines[engine].newVariables[
                             name
@@ -412,11 +471,7 @@ window.pythonRunner.loadEngine = async function (
                 },
                 clearVariable: async (name) => {
                     try {
-                        if (
-                            typeof window.pyodide.globals[name] !== "undefined"
-                        ) {
-                            delete window.pyodide.globals[name];
-                        }
+                        if (pyodide.globals.has(name)) pyodide.globals.delete(name);
                     } catch (ex) {}
                     if (
                         name in
@@ -431,19 +486,15 @@ window.pythonRunner.loadEngine = async function (
                         window.pythonRunner.loadedEngines[engine].newVariables
                     )) {
                         try {
-                            if (
-                                typeof window.pyodide.globals[name] !==
-                                "undefined"
-                            ) {
-                                delete window.pyodide.globals[name];
-                            }
+                            if (pyodide.globals.has(name))
+                                pyodide.globals.delete(name);
                         } catch (ex) {}
                     }
                     window.pythonRunner.loadedEngines[engine].newVariables = {};
                 },
             };
             window.pythonRunner.loadedEngines[engine].predefinedVariables =
-                Object.keys(window.pyodide.runPython("vars()"));
+                Object.keys(pyodide.runPython("vars()"));
             if (window.pythonRunner.debug)
                 log("Successfully loaded " + engine + "!", "lime");
             for (let job of window.pythonRunner.loadingEngines[engine]) {
@@ -452,240 +503,13 @@ window.pythonRunner.loadEngine = async function (
             delete window.pythonRunner.loadingEngines[engine];
             window.pythonRunner.options.onLoaded(engine);
             return true;
-        case "skulpt":
-            window.pythonRunner.loadingEngines.skulpt = [];
-            window.pythonRunner.options.onLoading(engine);
-
-            const script1WasLoaded = await loadScript(
-                "https://cdn.jsdelivr.net/npm/skulpt@latest/dist/skulpt.min.js"
-            );
-            const script2WasLoaded = await loadScript(
-                "https://cdn.jsdelivr.net/npm/skulpt@latest/dist/skulpt-stdlib.js"
-            );
-
-            if (!script1WasLoaded || !script2WasLoaded) return false;
-
-            function builtinRead(x) {
-                if (
-                    window.Sk.builtinFiles === undefined ||
-                    window.Sk.builtinFiles["files"][x] === undefined
-                )
-                    throw "File not found: '" + x + "'";
-                return window.Sk.builtinFiles["files"][x];
-            }
-
-            window.pythonRunner.loadedEngines[engine] = {
-                engine,
-                skulpt: window.Sk,
-                predefinedVariables: [],
-                newVariables: [],
-                runCode: async (
-                    code,
-                    {
-                        canvas = "canvas",
-                        updateVariables = window.pythonRunner.options
-                            .storeStateBetweenRuns,
-                        clearVariablesBeforeRun = !window.pythonRunner.options
-                            .storeStateBetweenRuns,
-                        variables = null,
-                    } = {}
-                ) => {
-                    if (canvas)
-                        (
-                            window.Sk.TurtleGraphics ||
-                            (window.Sk.TurtleGraphics = {})
-                        ).target = canvas;
-
-                    try {
-                        let codeBeforeRun = "";
-                        const interpolateStrings = (s) =>
-                            typeof s === "string" ? `"${s}"` : s;
-                        if (clearVariablesBeforeRun) {
-                            window.pythonRunner.loadedEngines[
-                                engine
-                            ].clearVariables();
-                        } else {
-                            codeBeforeRun = Object.entries(
-                                window.pythonRunner.loadedEngines[engine]
-                                    .newVariables
-                            )
-                                .map(
-                                    ([name, value]) =>
-                                        name +
-                                        "=" +
-                                        interpolateStrings(
-                                            Sk.ffi.remapToPy(value).v
-                                        ) +
-                                        "\n"
-                                )
-                                .join("");
-                        }
-                        if (variables) {
-                            codeBeforeRun += Object.entries(variables)
-                                .map(
-                                    ([name, value]) =>
-                                        name +
-                                        "=" +
-                                        interpolateStrings(
-                                            Sk.ffi.remapToPy(value).v
-                                        ) +
-                                        "\n"
-                                )
-                                .join("");
-                        }
-                        await new Promise(async (resolve, reject) => {
-                            window.Sk.configure({
-                                output: window.pythonRunner.options.output,
-                                read: builtinRead,
-                                __future__:
-                                    window.pythonRunner.pythonVersion === 2
-                                        ? window.Sk.python2
-                                        : window.Sk.python3,
-                            });
-                            try {
-                                await Sk.misceval.asyncToPromise(() =>
-                                    Sk.importMainWithBody(
-                                        "<stdin>",
-                                        false,
-                                        code,
-                                        true
-                                    )
-                                );
-                                resolve();
-                            } catch (err) {
-                                reject(err.toString());
-                            }
-                        });
-                    } catch (ex) {
-                        if (
-                            typeof window.pythonRunner.options.error ===
-                            "function"
-                        ) {
-                            window.pythonRunner.options.error(
-                                interpretErrorMessage(ex, code, engine)
-                            );
-                        } else {
-                            throw interpretErrorMessage(ex, code, engine);
-                        }
-                    }
-                    // Update variables
-                    if (updateVariables) {
-                        window.pythonRunner.loadedEngines[engine].newVariables =
-                            Object.keys(Sk.globals)
-                                .filter(
-                                    (name) =>
-                                        !window.pythonRunner.loadedEngines[
-                                            engine
-                                        ].predefinedVariables.includes(name)
-                                )
-                                .reduce(
-                                    (acc, name) => ({
-                                        ...acc,
-                                        [name]: Sk.globals[name].v,
-                                    }),
-                                    {}
-                                );
-                    }
-                    // Should not return anything
-                },
-                getVariable: async (name) => {
-                    return Sk.ffi.remapToJs(Sk.globals[name]);
-                },
-                getVariables: async (
-                    includeValues = false,
-                    filter = null,
-                    onlyShowNewVariables = true
-                ) => {
-                    if (onlyShowNewVariables && filter === null) {
-                        if (includeValues) {
-                            return window.pythonRunner.loadedEngines[engine]
-                                .newVariables;
-                        }
-                        return Object.keys(
-                            window.pythonRunner.loadedEngines[engine]
-                                .newVariables
-                        );
-                    } else {
-                        let variables = Object.entries(Sk.globals);
-                        if (onlyShowNewVariables) {
-                            variables = variables.filter(
-                                ([name]) =>
-                                    !window.pythonRunner.loadedEngines[
-                                        engine
-                                    ].predefinedVariables.includes(name)
-                            );
-                        }
-                        if (filter) {
-                            if (typeof filter === "function") {
-                                variables = variables.filter(([name]) =>
-                                    filter(name)
-                                );
-                            } else {
-                                if (Array.isArray(filter)) {
-                                    variables = variables.filter(([name]) =>
-                                        filter.includes(name)
-                                    );
-                                } else {
-                                    variables = variables.filter(([name]) =>
-                                        filter.test(name)
-                                    );
-                                }
-                            }
-                        }
-                        if (includeValues) {
-                            return variables.reduce(
-                                (acc, [name, value]) => ({
-                                    ...acc,
-                                    [name]: value.v,
-                                }),
-                                {}
-                            );
-                        }
-                        return variables.map(([name]) => name);
-                    }
-                },
-                setVariable: async (name, value) => {
-                    window.pythonRunner.loadedEngines[engine].newVariables[
-                        name
-                    ] = value;
-                },
-                setVariables: async (variables) => {
-                    Object.entries(variables).forEach(([name, value]) => {
-                        window.pythonRunner.loadedEngines[engine].newVariables[
-                            name
-                        ] = value;
-                    });
-                },
-                clearVariable: async (name) => {
-                    if (
-                        name in
-                        window.pythonRunner.loadedEngines[engine].newVariables
-                    ) {
-                        delete window.pythonRunner.loadedEngines[engine]
-                            .newVariables[name];
-                    }
-                },
-                clearVariables: async () => {
-                    window.pythonRunner.loadedEngines[engine].newVariables = {};
-                },
-            };
-            // window.pythonRunner.loadedEngines[engine].runCode("1")
-            // window.pythonRunner.loadedEngines[engine].predefinedVariables = Object.keys(Sk.globals)
-            if (window.pythonRunner.debug)
-                log("Successfully loaded " + engine + "!", "lime");
-            for (let job of window.pythonRunner.loadingEngines[engine]) {
-                await job();
-            }
-            delete window.pythonRunner.loadingEngines[engine];
-            window.pythonRunner.options.onLoaded(engine);
-            return true;
+        }
 
         default:
             if (window.pythonRunner.debug) log("Could not find " + engine);
             return false;
     }
 };
-
 window.pythonRunner.loadEngines = async function (engines) {
     return await Promise.all(engines.map(window.pythonRunner.loadEngine));
 };
