@@ -52,7 +52,7 @@
     import FSection from '@/Components/Form/Section'
     import XButton from '@/Components/Button'
     import { ref } from 'vue'
-    import { useForm } from '@inertiajs/inertia-vue3'
+    import { useForm } from '@inertiajs/vue3'
 
     export default {
         components: {
@@ -69,13 +69,13 @@
             })
             const password = ref(null)
             const setPassword = () => {
-                form.value.put(route('user-password.set'), {
+                form.put(route('user-password.set'), {
                     errorBag: 'setPassword',
                     preserveScroll: true,
-                    onSuccess: () => form.value.reset(),
+                    onSuccess: () => form.reset(),
                     onError: () => {
-                        if (form.value.errors.password) {
-                            form.value.reset('password', 'password_confirmation')
+                        if (form.errors.password) {
+                            form.reset('password', 'password_confirmation')
                             password.value.focus()
                         }
                     }

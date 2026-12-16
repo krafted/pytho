@@ -2,8 +2,8 @@
     <l-settings>
         <div
             v-if="
-                page.props.value.jetstream.canUpdatePassword &&
-                page.props.value.socialstream.hasPassword
+                page.props.jetstream.canUpdatePassword &&
+                page.props.socialstream.hasPassword
             "
         >
             <update-password-form />
@@ -19,8 +19,8 @@
 
         <div
             v-if="
-                page.props.value.jetstream.canManageTwoFactorAuthentication &&
-                page.props.value.socialstream.hasPassword
+                page.props.jetstream.canManageTwoFactorAuthentication &&
+                page.props.socialstream.hasPassword
             "
         >
             <two-factor-authentication-form class="mt-6 sm:mt-0" />
@@ -34,8 +34,8 @@ import LSettings from "@/Layouts/Settings";
 import SetPasswordForm from "./SetPasswordForm";
 import TwoFactorAuthenticationForm from "./TwoFactorAuthenticationForm";
 import UpdatePasswordForm from "./UpdatePasswordForm";
-import { usePage } from "@inertiajs/inertia-vue3";
-import { useHead } from "@vueuse/head";
+import { usePage } from "@inertiajs/vue3";
+import { useHead } from "@unhead/vue";
 
 export default {
     components: {

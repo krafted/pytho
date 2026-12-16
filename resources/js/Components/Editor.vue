@@ -56,7 +56,7 @@
 
 <script>
 import { inject, onMounted, onUnmounted, ref } from "vue";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 import { createPopper } from "@popperjs/core";
 import debounce from "debounce";
 import CodeMirror from "codemirror";
@@ -113,7 +113,7 @@ export default {
         const showSearch = inject("showSearch");
         const run = inject("run");
         const showComment = async () => {
-            commentForm.value.properties.coords = [
+            commentForm.properties.coords = [
                 editor.value.getCursor(true),
                 editor.value.getCursor(false),
             ];
@@ -161,7 +161,7 @@ export default {
         const saveComment = () => {
             if (!props.pen) return;
 
-            commentForm.value.post(route("pen.comments.store", props.pen), {
+            commentForm.post(route("pen.comments.store", props.pen), {
                 preserveState: false,
             });
         };
@@ -199,13 +199,13 @@ export default {
                 styleActiveLine: true,
                 styleSelectedText: true,
                 theme: "custom",
-                value: form.value.content,
+                value: form.content,
             });
 
             editor.value.on(
                 "change",
                 debounce(async (e) => {
-                    form.value.content = e.getValue();
+                    form.content = e.getValue();
                     dirty.value = true;
 
                     if (preferences.value.autoRun) await run();

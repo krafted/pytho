@@ -9,7 +9,7 @@
         </template>
 
         <template #content>
-            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200" v-if="page.props.value.socialstream.connectedAccounts.length === 0">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200" v-if="page.props.socialstream.connectedAccounts.length === 0">
                 You have no connected accounts.
             </h3>
 
@@ -22,11 +22,11 @@
             </div>
 
             <div class="-mx-6 -mb-6 divide-y divide-gray-100 dark:divide-gray-800">
-                <div class="p-6" v-for="(provider) in page.props.value.socialstream.providers" :key="provider">
+                <div class="p-6" v-for="(provider) in page.props.socialstream.providers" :key="provider">
                     <x-connected-account v-if="hasAccountForProvider(provider)" :provider="getAccountForProvider(provider).provider" :created-at="getAccountForProvider(provider).created_at">
                         <template #action>
                             <button
-                                v-if="page.props.value.socialstream.canRemoveAccounts || page.props.value.socialstream.hasPassword"
+                                v-if="page.props.socialstream.canRemoveAccounts || page.props.socialstream.hasPassword"
                                 class="text-sm font-semibold tracking-wide text-red-500 uppercase focus:outline-none focus:ring-2 focus:ring-red-500"
                                 @click="confirmRemove(provider, getAccountForProvider(provider).id)"
                             >
@@ -90,7 +90,7 @@
     import XModal from '@/Components/Modal'
     import XSecondaryButton from '@/Components/SecondaryButton'
     import { ref } from 'vue'
-    import { useForm, usePage } from '@inertiajs/inertia-vue3'
+    import { useForm, usePage } from '@inertiajs/vue3'
 
     export default {
         components: {
@@ -108,18 +108,18 @@
             const currentProvider = ref('')
             const confirmRemove = (provider, id) => {
                 currentProvider.value = provider
-                form.value.password = ''
+                form.password = ''
                 accountId.value = id
                 confirmingRemove.value = true
             }
-            const hasAccountForProvider = provider => page.props.value.socialstream.connectedAccounts.filter(account => account.provider === provider).length > 0
+            const hasAccountForProvider = provider => page.props.socialstream.connectedAccounts.filter(account => account.provider === provider).length > 0
             const getAccountForProvider = provider => {
-                if (hasAccountForProvider(provider)) return page.props.value.socialstream.connectedAccounts.filter(account => account.provider === provider).shift()
+                if (hasAccountForProvider(provider)) return page.props.socialstream.connectedAccounts.filter(account => account.provider === provider).shift()
 
                 return null
             }
             const removeConnectedAccount = id => {
-                form.value.post(route('connected-accounts.destroy', { id }), {
+                form.post(route('connected-accounts.destroy', { id }), {
                     preserveScroll: true,
                     onSuccess: () => (confirmingRemove.value = false)
                 })

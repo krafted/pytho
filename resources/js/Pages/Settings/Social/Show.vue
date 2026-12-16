@@ -1,6 +1,6 @@
 <template>
     <l-settings>
-        <div v-if="page.props.value.socialstream.show">
+        <div v-if="page.props.socialstream.show">
             <connected-accounts-form />
         </div>
     </l-settings>
@@ -9,8 +9,8 @@
 <script>
 import ConnectedAccountsForm from "./ConnectedAccountsForm";
 import LSettings from "@/Layouts/Settings";
-import { usePage } from "@inertiajs/inertia-vue3";
-import { useHead } from "@vueuse/head";
+import { usePage } from "@inertiajs/vue3";
+import { useHead } from "@unhead/vue";
 
 export default {
     components: {

@@ -107,8 +107,8 @@
                     Please copy your new API token. For your security, it won't be shown again.
                 </div>
 
-                <div class="px-4 py-2 mt-4 font-mono text-sm text-gray-500 bg-gray-100 rounded" v-if="page.props.value.jetstream.flash.token">
-                    {{ page.props.value.jetstream.flash.token }}
+                <div class="px-4 py-2 mt-4 font-mono text-sm text-gray-500 bg-gray-100 rounded" v-if="page.props.jetstream.flash.token">
+                    {{ page.props.jetstream.flash.token }}
                 </div>
             </template>
 
@@ -191,7 +191,7 @@
     import XSecondaryButton from '@/Components/SecondaryButton'
     import XModal from '@/Components/Modal'
     import { ref } from 'vue'
-    import { useForm, usePage } from '@inertiajs/inertia-vue3'
+    import { useForm, usePage } from '@inertiajs/vue3'
 
     export default {
         components: {
@@ -223,7 +223,7 @@
             const displayingToken = ref(false)
             const managingPermissionsFor = ref(null)
             const createApiToken = () => {
-                createApiTokenForm.value.post(route('api-tokens.store'), {
+                createApiTokenForm.post(route('api-tokens.store'), {
                     preserveScroll: true,
                     onSuccess: () => {
                         displayingToken.value = true,
@@ -232,18 +232,18 @@
                 })
             }
             const deleteApiToken = () => {
-                deleteApiTokenForm.value.delete(route('api-tokens.destroy', apiTokenBeingDeleted.value), {
+                deleteApiTokenForm.delete(route('api-tokens.destroy', apiTokenBeingDeleted.value), {
                     preserveScroll: true,
                     preserveState: true,
                     onSuccess: () => (apiTokenBeingDeleted.value = null),
                 })
             }
             const manageApiTokenPermissions = token => {
-                updateApiTokenForm.value.permissions = token.abilities
+                updateApiTokenForm.permissions = token.abilities
                 managingPermissionsFor.value = token
             }
             const updateApiToken = () => {
-                updateApiTokenForm.value.put(route('api-tokens.update', managingPermissionsFor.value), {
+                updateApiTokenForm.put(route('api-tokens.update', managingPermissionsFor.value), {
                     preserveScroll: true,
                     preserveState: true,
                     onSuccess: () => (managingPermissionsFor.value = null),

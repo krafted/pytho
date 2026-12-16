@@ -159,7 +159,7 @@
 
                                 <!-- Leave Team -->
                                 <button
-                                    v-if="page.props.value.user.id === user.id"
+                                    v-if="page.props.user.id === user.id"
                                     class="ml-3 text-sm font-semibold tracking-wide text-red-500 uppercase focus:outline-none focus:ring-2 focus:ring-red-500"
                                     @click="confirmLeavingTeam"
                                 >
@@ -316,8 +316,8 @@
     import XDangerButton from '@/Components/DangerButton'
     import XModal from '@/Components/Modal'
     import XSecondaryButton from '@/Components/SecondaryButton'
-    import { Inertia } from '@inertiajs/inertia'
-    import { useForm, usePage } from '@inertiajs/inertia-vue3'
+    import { router as Inertia } from '@inertiajs/vue3'
+    import { useForm, usePage } from '@inertiajs/vue3'
     import { ref } from 'vue'
 
     export default {
@@ -346,10 +346,10 @@
             const confirmingLeavingTeam = ref(false)
             const teamMemberBeingRemoved = ref(null)
             const addTeamMember = () => {
-                addTeamMemberForm.value.post(route('team-members.store', props.team), {
+                addTeamMemberForm.post(route('team-members.store', props.team), {
                     errorBag: 'addTeamMember',
                     preserveScroll: true,
-                    onSuccess: () => addTeamMemberForm.value.reset(),
+                    onSuccess: () => addTeamMemberForm.reset(),
                 })
             }
             const cancelTeamInvitation = invitation => {
@@ -359,20 +359,20 @@
             }
             const manageRole = teamMember => {
                 managingRoleFor.value = teamMember
-                updateRoleForm.value.role = teamMember.membership.role
+                updateRoleForm.role = teamMember.membership.role
                 currentlyManagingRole.value = true
             }
             const updateRole = () => {
-                updateRoleForm.value.put(route('team-members.update', [props.team, managingRoleFor.value]), {
+                updateRoleForm.put(route('team-members.update', [props.team, managingRoleFor.value]), {
                     preserveScroll: true,
                     onSuccess: () => (currentlyManagingRole.value = false),
                 })
             }
             const confirmLeavingTeam = () => confirmingLeavingTeam.value = true
-            const leaveTeam = () => leaveTeamForm.value.delete(route('team-members.destroy', [props.team, page.props.value.user]))
+            const leaveTeam = () => leaveTeamForm.delete(route('team-members.destroy', [props.team, page.props.user]))
             const confirmTeamMemberRemoval = teamMember => teamMemberBeingRemoved.value = teamMember
             const removeTeamMember = () => {
-                removeTeamMemberForm.value.delete(route('team-members.destroy', [props.team, teamMemberBeingRemoved.value]), {
+                removeTeamMemberForm.delete(route('team-members.destroy', [props.team, teamMemberBeingRemoved.value]), {
                     errorBag: 'removeTeamMember',
                     preserveScroll: true,
                     preserveState: true,

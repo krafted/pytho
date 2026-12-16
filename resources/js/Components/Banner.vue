@@ -58,14 +58,14 @@
 
 <script>
     import { computed, ref } from 'vue'
-    import { usePage } from '@inertiajs/inertia-vue3'
+    import { usePage } from '@inertiajs/vue3'
 
     export default {
         setup() {
             const page = usePage()
             const show = ref(true)
-            const style = computed(() => page.props.value.jetstream.flash?.bannerStyle || 'success')
-            const message = computed(() => page.props.value.jetstream.flash?.banner || '')
+            const style = computed(() => page.props.jetstream.flash?.bannerStyle || 'success')
+            const message = computed(() => page.props.jetstream.flash?.banner || '')
 
             return {
                 message,

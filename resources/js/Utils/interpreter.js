@@ -2,6 +2,11 @@
 
 const defaultPythonEngine = "pyodide";
 
+// Where the Pyodide build is served from. Defaults to the copy vendored in
+// public/; set VITE_PYODIDE_BASE_URL (with a trailing slash) to use a CDN.
+const pyodideBaseUrl =
+    import.meta.env.VITE_PYODIDE_BASE_URL || "/pyodide-build-0.15.0/";
+
 window.pythonRunner = window.pythonRunner || {
     loadedEngines: {},
     loadingEngines: {},
@@ -223,8 +228,10 @@ window.pythonRunner.loadEngine = async function (
             window.pythonRunner.loadingEngines.pyodide = [];
             window.pythonRunner.options.onLoading(engine);
 
+            // Pyodide reads its package base URL from this global.
+            window.languagePluginUrl = pyodideBaseUrl;
             const scriptWasLoaded = await loadScript(
-                "https://pytho.app/pyodide-build-0.15.0/pyodide.js"
+                `${pyodideBaseUrl}pyodide.js`
             );
 
             if (!scriptWasLoaded) return false;

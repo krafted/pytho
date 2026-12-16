@@ -28,7 +28,7 @@ class PenController extends Controller
 
         $isCreator = $pen && $pen->creator->id === optional($request->user())->id;
 
-        return auth()->check() || $pen || $request->query('try', false) === null
+        return auth()->check() || $pen || $request->has('try')
             ? inertia('Pen', [
                     'isCreator' => $isCreator,
                     'pen' => $pen

@@ -34,7 +34,7 @@
                     </div>
 
                     <x-button
-                        v-if="profile.id === page.props.value.user?.id"
+                        v-if="profile.id === page.props.user?.id"
                         class="-right-2 sm:-right-3"
                         :href="route('settings.profile.show')"
                     >
@@ -88,7 +88,7 @@
                                 <inertia-link
                                     v-if="
                                         key === '' ||
-                                        profile.id === page.props.value.user?.id
+                                        profile.id === page.props.user?.id
                                     "
                                     :key="key"
                                     class="flex items-center py-4 border-b-2  focus:outline-none"
@@ -385,8 +385,8 @@
 import LApp from "@/Layouts/App";
 import XButton from "@/Components/Button";
 import FormSectionBorder from "@/Components/Form/SectionBorder";
-import { usePage } from "@inertiajs/inertia-vue3";
-import { useHead } from "@vueuse/head";
+import { usePage } from "@inertiajs/vue3";
+import { useHead } from "@unhead/vue";
 import { computed } from "vue";
 
 export default {

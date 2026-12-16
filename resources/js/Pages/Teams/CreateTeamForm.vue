@@ -17,13 +17,13 @@
                 <div class="flex items-center mt-2">
                     <img
                         class="object-cover w-12 h-12 rounded-full"
-                        :src="page.props.value.user.profile_photo_url"
+                        :src="page.props.user.profile_photo_url"
                         :alt="$page.props.user.name"
                     />
 
                     <div class="ml-3 leading-tight">
-                        <div class="text-base font-medium text-gray-600 dark:text-gray-400">{{ page.props.value.user.name }}</div>
-                        <div class="text-sm text-gray-500">{{ page.props.value.user.email }}</div>
+                        <div class="text-base font-medium text-gray-600 dark:text-gray-400">{{ page.props.user.name }}</div>
+                        <div class="text-sm text-gray-500">{{ page.props.user.email }}</div>
                     </div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
     import FInputError from '@/Components/Form/InputError'
     import FSection from '@/Components/Form/Section'
     import XButton from '@/Components/Button'
-    import { useForm, usePage } from '@inertiajs/inertia-vue3'
+    import { useForm, usePage } from '@inertiajs/vue3'
 
     export default {
         components: {
@@ -65,7 +65,7 @@
             const page = usePage()
             const form = useForm({ name: '' })
             const createTeam = () => {
-                form.value.post(route('teams.store'), {
+                form.post(route('teams.store'), {
                     errorBag: 'createTeam',
                     preserveScroll: true,
                 })

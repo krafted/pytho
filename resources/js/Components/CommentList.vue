@@ -45,7 +45,7 @@
 
                         <button
                             v-if="
-                                page.props.value.user.id === comment.user.id ||
+                                page.props.user.id === comment.user.id ||
                                 isCreator
                             "
                             class="flex-shrink-0 text-red-600 rounded-none  focus:outline-none focus:ring-2 focus:ring-red-600"
@@ -74,8 +74,8 @@
 
 <script>
 import { inject, ref, toRaw } from "vue";
-import { usePage } from "@inertiajs/inertia-vue3";
-import { Inertia } from "@inertiajs/inertia";
+import { usePage } from "@inertiajs/vue3";
+import { router as Inertia } from "@inertiajs/vue3";
 
 export default {
     props: ["comments", "isCreator", "pen", "show"],

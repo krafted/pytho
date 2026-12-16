@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 use Spatie\Activitylog\Models\Activity;
-use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\Models\Concerns\LogsActivity;
+use Spatie\Activitylog\Support\LogOptions;
 
 class Pen extends Model
 {
@@ -25,10 +26,30 @@ class Pen extends Model
         'slug', 'title', 'content', 'description', 'visibility',
     ];
 
-    protected static $logFillable = true;
-    protected static $logName = 'pens';
-    protected static $logOnlyDirty = true;
     protected static $recordEvents = ['created', 'updated'];
+
+    /**
+     * Configure activity logging for Pens.
+     */
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->useLogName('pens')
+            ->logFillable()
+            ->logOnlyDirty();
+    }
+
+    /**
+     * Get the indexable data array for the model.
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'title' => $this->title,
+            'description' => $this->description,
+            'content' => $this->content,
+        ];
+    }
 
     protected static function booted()
     {

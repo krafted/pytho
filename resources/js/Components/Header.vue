@@ -81,8 +81,8 @@
                     <!-- Teams Dropdown -->
                     <x-dropdown
                         v-if="
-                            page.props.value.user &&
-                            page.props.value.jetstream.hasTeamFeatures
+                            page.props.user &&
+                            page.props.jetstream.hasTeamFeatures
                         "
                         align="right"
                         width="48"
@@ -147,7 +147,7 @@
                         <template #content>
                             <template
                                 v-if="
-                                    page.props.value.jetstream.hasTeamFeatures
+                                    page.props.jetstream.hasTeamFeatures
                                 "
                             >
                                 <div
@@ -160,7 +160,7 @@
                                     :href="
                                         route(
                                             'teams.show',
-                                            page.props.value.user.current_team
+                                            page.props.user.current_team
                                         )
                                     "
                                 >
@@ -170,7 +170,7 @@
                                 <x-dropdown-link
                                     :href="route('teams.create')"
                                     v-if="
-                                        page.props.value.jetstream
+                                        page.props.jetstream
                                             .canCreateTeams
                                     "
                                 >
@@ -184,7 +184,7 @@
                                 </div>
 
                                 <template
-                                    v-for="team in page.props.value.user
+                                    v-for="team in page.props.user
                                         .all_teams"
                                     :key="team.id"
                                 >
@@ -198,7 +198,7 @@
                                                 <svg
                                                     v-if="
                                                         team.id ==
-                                                        page.props.value.user
+                                                        page.props.user
                                                             .current_team_id
                                                     "
                                                     class="w-4 h-4 ml-3"
@@ -279,11 +279,11 @@
                         </template>
 
                         <template #content>
-                            <template v-if="page.props.value.user">
+                            <template v-if="page.props.user">
                                 <x-dropdown-link
                                     :href="
                                         route('profile.show', {
-                                            user: page.props.value.user,
+                                            user: page.props.user,
                                         })
                                     "
                                 >
@@ -295,9 +295,9 @@
                                         >
                                             <img
                                                 class="object-cover w-8 h-8 border-2 border-gray-100 rounded-full  dark:border-gray-800"
-                                                :src="`${page.props.value.user.profile_photo_url}`"
+                                                :src="`${page.props.user.profile_photo_url}`"
                                                 :alt="
-                                                    page.props.value.user.name
+                                                    page.props.user.name
                                                 "
                                             />
 
@@ -308,7 +308,7 @@
                                                     class="text-sm font-semibold text-gray-800  dark:text-gray-300"
                                                 >
                                                     {{
-                                                        page.props.value.user
+                                                        page.props.user
                                                             .name
                                                     }}
                                                 </div>
@@ -370,7 +370,7 @@
                             </x-dropdown-link>
 
                             <!-- Authentication -->
-                            <template v-if="page.props.value.user">
+                            <template v-if="page.props.user">
                                 <div
                                     class="border-t border-gray-100  dark:border-gray-800"
                                 />
@@ -433,8 +433,8 @@ import XLogo from "@/Components/Logo";
 import XPreferences from "@/Components/Preferences";
 import XSearch from "@/Components/Search";
 import { inject, ref } from "vue";
-import { usePage } from "@inertiajs/inertia-vue3";
-import { Inertia } from "@inertiajs/inertia";
+import { usePage } from "@inertiajs/vue3";
+import { router as Inertia } from "@inertiajs/vue3";
 
 export default {
     components: {

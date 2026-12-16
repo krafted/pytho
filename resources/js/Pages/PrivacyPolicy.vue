@@ -21,7 +21,7 @@
 import FSectionBorder from "@/Components/Form/SectionBorder";
 import LApp from "@/Layouts/App";
 import XLogo from "@/Components/Logo";
-import { useHead } from "@vueuse/head";
+import { useHead } from "@unhead/vue";
 
 export default {
     props: ["policy"],

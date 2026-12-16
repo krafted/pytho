@@ -58,7 +58,7 @@
                 </x-button>
 
                 <x-providers
-                    v-if="page.props.value.socialstream.show"
+                    v-if="page.props.socialstream.show"
                     method="Login"
                 />
             </div>
@@ -98,7 +98,7 @@ import LAuth from "@/Layouts/Auth";
 import XButton from "@/Components/Button";
 import XLogo from "@/Components/Logo";
 import XProviders from "@/Components/Providers";
-import { useForm, usePage } from "@inertiajs/inertia-vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 
 export default {
     props: {
@@ -122,13 +122,13 @@ export default {
             remember: false,
         });
         const submit = () => {
-            form.value
+            form
                 .transform((data) => ({
                     ...data,
-                    remember: form.value.remember ? "on" : "",
+                    remember: form.remember ? "on" : "",
                 }))
                 .post(route("login"), {
-                    onFinish: () => form.value.reset("password"),
+                    onFinish: () => form.reset("password"),
                 });
         };
 

@@ -59,7 +59,7 @@
     import FInputError from '@/Components/Form/InputError'
     import FSection from '@/Components/Form/Section'
     import XButton from '@/Components/Button'
-    import { useForm } from '@inertiajs/inertia-vue3'
+    import { useForm } from '@inertiajs/vue3'
 
     export default {
         props: ['team', 'permissions'],
@@ -73,7 +73,7 @@
         setup(props) {
             const form = useForm({ name: props.team.name })
             const updateTeamName = () => {
-                form.value.put(route('teams.update', props.team), {
+                form.put(route('teams.update', props.team), {
                     errorBag: 'updateTeamName',
                     preserveScroll: true,
                 })

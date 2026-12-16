@@ -1,0 +1,1 @@
+import{I as e,J as t,d as n,rt as r,v as i,x as a}from"./main-DjwGMphg.js";import{t as o}from"./_plugin-vue_export-helper-BDNMzG2s.js";var s={props:[`message`]},c={class:`text-sm text-red-600 dark:text-red-400`},l=o(s,[[`render`,function(o,s,l,u,d,f){return t((e(),a(`div`,null,[i(`p`,c,r(l.message),1)],512)),[[n,l.message]])}]]);export{l as t};

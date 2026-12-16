@@ -58,7 +58,7 @@
     import XModal from '@/Components/Modal'
     import XSecondaryButton from '@/Components/SecondaryButton'
     import { ref } from 'vue'
-    import { useForm } from '@inertiajs/inertia-vue3'
+    import { useForm } from '@inertiajs/vue3'
 
     export default {
         props: ['team'],
@@ -74,7 +74,7 @@
             const deleting = ref(false)
             const confirmTeamDeletion = () => confirmingTeamDeletion.value = true
             const deleteTeam = () => {
-                form.value.delete(route('teams.destroy', props.team), {
+                form.delete(route('teams.destroy', props.team), {
                     errorBag: 'deleteTeam',
                 })
             }

@@ -10,6 +10,7 @@ use BaconQrCode\Renderer\RendererStyle\Fill;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -28,7 +29,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use HasApiTokens;
     use HasFactory;
     use HasProfilePhoto {
-        getProfilePhotoUrlAttribute as getPhotoUrl;
+        profilePhotoUrl as jetstreamProfilePhotoUrl;
     }
     use HasTeams;
     use HasConnectedAccounts;
@@ -107,13 +108,11 @@ class User extends Authenticatable implements MustVerifyEmail
      *
      * @return string
      */
-    public function getProfilePhotoUrlAttribute()
+    protected function profilePhotoUrl(): Attribute
     {
-        if (filter_var($this->profile_photo_path, FILTER_VALIDATE_URL)) {
-            return $this->profile_photo_path;
-        }
-
-        return $this->getPhotoUrl();
+        return Attribute::get(fn (): string => filter_var($this->profile_photo_path, FILTER_VALIDATE_URL)
+            ? $this->profile_photo_path
+            : ($this->jetstreamProfilePhotoUrl()->get)());
     }
 
     /**
@@ -151,6 +150,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function pens()
     {
         return $this->hasMany(Pen::class);
+    }
+
+    /**
+     * Get the indexable data array for the model.
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'name' => $this->name,
+            'username' => $this->username,
+        ];
     }
 
     /**

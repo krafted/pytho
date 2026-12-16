@@ -18,12 +18,12 @@
         <meta property="og:site_name" content="{{ config('app.name') }}" />
         <meta property="og:title" content="{{ config('app.name') }}" />
         <meta property="og:description" content="{{ config('app.description') }}" />
-        <meta property="og:image" content="https://pytho.app/images/social-card.jpg" />
+        <meta property="og:image" content="{{ asset('images/social-card.jpg') }}" />
         <meta property="twitter:card" content="summary_large_image" />
         <meta property="twitter:site" content="@kraftedhq" />
         <meta property="twitter:title" content="{{ config('app.name') }}" />
         <meta property="twitter:description" content="{{ config('app.description') }}" />
-        <meta property="twitter:image" content="https://pytho.app/images/social-card.jpg" />
+        <meta property="twitter:image" content="{{ asset('images/social-card.jpg') }}" />
 
         <!-- PWA -->
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -59,13 +59,9 @@
         <link rel="apple-touch-startup-image" href="/pwa/images/apple-splash-1334-750.jpg" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
         <link rel="apple-touch-startup-image" href="/pwa/images/apple-splash-640-1136.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
         <link rel="apple-touch-startup-image" href="/pwa/images/apple-splash-1136-640.jpg" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)" />
-
-        <!-- Styles -->
-        <link rel="stylesheet" href="{{ mix('css/main.css') }}">
-
         <!-- Scripts -->
         @routes
-        <script src="{{ mix('js/main.js') }}" defer></script>
+        @vite(['resources/css/main.css', 'resources/js/main.js'])
     </head>
     <body class="min-h-screen bg-white dark:bg-gray-900">
         <div id="app" class="flex flex-col flex-none w-full" data-page="{{ json_encode($page) }}"></div>

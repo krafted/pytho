@@ -1,7 +1,7 @@
 <template>
     <l-settings>
-        <div v-if="page.props.value.jetstream.canUpdateProfileInformation">
-            <update-profile-information-form :user="page.props.value.user" />
+        <div v-if="page.props.jetstream.canUpdateProfileInformation">
+            <update-profile-information-form :user="page.props.user" />
         </div>
     </l-settings>
 </template>
@@ -9,8 +9,8 @@
 <script>
 import LSettings from "@/Layouts/Settings";
 import UpdateProfileInformationForm from "./UpdateProfileInformationForm";
-import { usePage } from "@inertiajs/inertia-vue3";
-import { useHead } from "@vueuse/head";
+import { usePage } from "@inertiajs/vue3";
+import { useHead } from "@unhead/vue";
 
 export default {
     components: {

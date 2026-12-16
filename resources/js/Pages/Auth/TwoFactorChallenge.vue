@@ -76,7 +76,7 @@ import XButton from "@/Components/Button";
 import XSecondaryButton from "@/Components/SecondaryButton";
 import XLogo from "@/Components/Logo";
 import { nextTick, ref } from "vue";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 
 export default {
     components: {
@@ -92,16 +92,16 @@ export default {
         const recovery = ref(false);
         const code = ref(null);
         const recoveryCode = ref(null);
-        const submit = () => form.value.post(route("two-factor.login"));
+        const submit = () => form.post(route("two-factor.login"));
         const toggleRecovery = async () => {
             recovery.value ^= true;
             await nextTick();
             if (recovery.value) {
                 recoveryCode.value.focus();
-                form.value.code = "";
+                form.code = "";
             } else {
                 code.value.focus();
-                form.value.recovery_code = "";
+                form.recovery_code = "";
             }
         };
 

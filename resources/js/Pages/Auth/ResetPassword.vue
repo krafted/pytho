@@ -54,7 +54,7 @@ import FValidationErrors from "@/Components/Form/ValidationErrors";
 import LAuth from "@/Layouts/Auth";
 import XButton from "@/Components/Button";
 import XLogo from "@/Components/Logo";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 
 export default {
     props: {
@@ -76,9 +76,9 @@ export default {
             password_confirmation: "",
         });
         const submit = () => {
-            form.value.post(route("password.update"), {
+            form.post(route("password.update"), {
                 onFinish: () =>
-                    form.value.reset("password", "password_confirmation"),
+                    form.reset("password", "password_confirmation"),
             });
         };
 

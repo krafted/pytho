@@ -9,13 +9,13 @@
 </template>
 
 <script>
-    import { usePage } from '@inertiajs/inertia-vue3'
+    import { usePage } from '@inertiajs/vue3'
     import { computed } from 'vue'
 
     export default {
         setup() {
             const page = usePage()
-            const errors = computed(() => page.props.value.errors)
+            const errors = computed(() => page.props.errors)
             const hasErrors = computed(() => Object.keys(errors.value).length > 0)
 
             return {

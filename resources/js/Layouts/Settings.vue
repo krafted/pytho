@@ -16,7 +16,7 @@
                 <div class="pl-safe-left pr-safe-right">
                     <nav class="flex items-center w-full px-0 mx-auto -mb-px space-x-4 max-w-7xl sm:px-4">
                         <inertia-link
-                            v-if="page.props.value.jetstream.canUpdateProfileInformation"
+                            v-if="page.props.jetstream.canUpdateProfileInformation"
                             class="flex items-center py-4 border-b-2 focus:outline-none"
                             :class="[
                                 route().current('settings.profile.show')
@@ -41,7 +41,7 @@
                         </inertia-link>
 
                         <inertia-link
-                            v-if="page.props.value.socialstream.show"
+                            v-if="page.props.socialstream.show"
                             class="flex items-center py-4 border-b-2 focus:outline-none"
                             :class="[
                                 route().current('settings.social.show')
@@ -54,7 +54,7 @@
                         </inertia-link>
 
                         <inertia-link
-                            v-if="page.props.value.socialstream.hasPassword"
+                            v-if="page.props.socialstream.hasPassword"
                             class="flex items-center py-4 border-b-2 focus:outline-none"
                             :class="[
                                 route().current('settings.advanced.show')
@@ -80,7 +80,7 @@
 
 <script>
     import LApp from '@/Layouts/App'
-    import { usePage } from '@inertiajs/inertia-vue3'
+    import { usePage } from '@inertiajs/vue3'
 
     export default {
         components: { LApp },

@@ -8,7 +8,7 @@
 
         <div class="flex items-center justify-center">
             <x-button
-                v-if="page.props.value.socialstream.providers.includes('github')"
+                v-if="page.props.socialstream.providers.includes('github')"
                 class="w-full space-x-3"
                 :href="route('oauth.redirect', 'github')"
             >
@@ -17,7 +17,7 @@
             </x-button>
 
             <x-button
-                v-if="page.props.value.socialstream.providers.includes('gitlab')"
+                v-if="page.props.socialstream.providers.includes('gitlab')"
                 class="w-full space-x-3"
                 :href="route('oauth.redirect', 'gitlab')"
             >
@@ -32,7 +32,7 @@
     import XButton from '@/Components/Button'
     import IconGithub from '@/Icons/Github'
     import IconGitLab from '@/Icons/GitLab'
-    import { usePage } from '@inertiajs/inertia-vue3'
+    import { usePage } from '@inertiajs/vue3'
 
     export default {
         props: ['method'],

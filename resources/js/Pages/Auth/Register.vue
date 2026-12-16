@@ -49,7 +49,7 @@
                 <label
                     class="flex items-center"
                     v-if="
-                        page.props.value.jetstream
+                        page.props.jetstream
                             .hasTermsAndPrivacyPolicyFeature
                     "
                 >
@@ -91,7 +91,7 @@
                 </x-button>
 
                 <x-providers
-                    v-if="page.props.value.socialstream.show"
+                    v-if="page.props.socialstream.show"
                     method="Register"
                 />
             </div>
@@ -120,7 +120,7 @@ import LAuth from "@/Layouts/Auth";
 import XButton from "@/Components/Button";
 import XLogo from "@/Components/Logo";
 import XProviders from "@/Components/Providers";
-import { useForm, usePage } from "@inertiajs/inertia-vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 
 export default {
     components: {
@@ -143,9 +143,9 @@ export default {
             terms: false,
         });
         const submit = () => {
-            form.value.post(route("register"), {
+            form.post(route("register"), {
                 onFinish: () =>
-                    form.value.reset("password", "password_confirmation"),
+                    form.reset("password", "password_confirmation"),
             });
         };
 

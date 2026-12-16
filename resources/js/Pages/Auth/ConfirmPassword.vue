@@ -43,7 +43,7 @@ import FValidationErrors from "@/Components/Form/ValidationErrors";
 import LAuth from "@/Layouts/Auth";
 import XButton from "@/Components/Button";
 import XLogo from "@/Components/Logo";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 
 export default {
     components: {
@@ -56,8 +56,8 @@ export default {
     setup() {
         const form = useForm({ password: "" });
         const submit = () => {
-            form.value.post(route("password.confirm"), {
-                onFinish: () => form.value.reset(),
+            form.post(route("password.confirm"), {
+                onFinish: () => form.reset(),
             });
         };
 

@@ -5,39 +5,35 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Laravel\Jetstream\Jetstream;
-use League\CommonMark\CommonMarkConverter;
-use League\CommonMark\Environment;
+use League\CommonMark\Environment\Environment;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
-use League\CommonMark\Normalizer\SlugNormalizer;
+use League\CommonMark\MarkdownConverter;
 
 class TermsOfServiceController extends Controller
 {
     /**
      * Show the terms of service for the application.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Inertia\Response
      */
     public function show(Request $request)
     {
-        $environment = Environment::createCommonMarkEnvironment();
-        $environment->addExtension(new HeadingPermalinkExtension());
-
-        $config = [
+        $environment = new Environment([
             'heading_permalink' => [
                 'html_class' => 'pytho-heading-permalink',
                 'id_prefix' => '',
+                'fragment_prefix' => '',
                 'insert' => 'before',
                 'title' => '',
                 'symbol' => '#',
-                'slug_normalizer' => new SlugNormalizer(),
             ],
-        ];
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
 
         $termsFile = Jetstream::localizedMarkdownPath('terms.md');
 
         return inertia('TermsOfService', [
-            'terms' => (new CommonMarkConverter($config, $environment))->convertToHtml(file_get_contents($termsFile)),
+            'terms' => (new MarkdownConverter($environment))->convert(file_get_contents($termsFile))->getContent(),
         ]);
     }
 }

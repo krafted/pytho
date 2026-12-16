@@ -4,23 +4,18 @@ const plugin = require("tailwindcss/plugin");
 const defaultTheme = require("tailwindcss/defaultTheme");
 const [baseFontSize, { lineHeight: baseLineHeight }] =
     defaultTheme.fontSize.base;
-const { spacing, borderWidth, borderRadius, outline } = defaultTheme;
+const { spacing, borderWidth, borderRadius } = defaultTheme;
+// Tailwind 3 dropped the `outline` theme key; this is v2's `outline.none` value.
+const outline = { none: ["2px solid transparent", "2px"] };
 
 module.exports = {
-    purge: {
-        mode: "all",
-        content: [
-            "./vendor/laravel/jetstream/**/*.blade.php",
-            "./storage/framework/views/*.php",
-            "./resources/views/**/*.blade.php",
-            "./resources/js/**/*.{vue,js}",
-        ],
-        options: {
-            safelist: {
-                standard: [/pytho|cm|CodeMirror|splitpanes/],
-            },
-        },
-    },
+    content: [
+        "./app/**/*.php",
+        "./resources/views/**/*.blade.php",
+        "./resources/js/**/*.{vue,js}",
+    ],
+
+    safelist: [{ pattern: /^(pytho|cm-|CodeMirror|splitpanes)/ }],
 
     darkMode: "class",
 
@@ -31,7 +26,7 @@ module.exports = {
             },
             colors: {
                 gray: {
-                    ...colors.gray,
+                    ...colors.zinc,
                     1000: "#101011",
                 },
                 orange: colors.orange,
@@ -235,24 +230,7 @@ module.exports = {
         },
     },
 
-    variants: {
-        extend: {
-            backgroundColor: ["focus-within"],
-            backgroundOpacity: ["dark"],
-            display: ["group-hover", "group-focus"],
-            opacity: ["disabled", "group-focus"],
-            ringColor: ["focus-within"],
-            ringOffsetColor: ["focus-within"],
-            ringOffsetWidth: ["focus-within"],
-            ringWidth: ["focus-within"],
-            scale: ["focus-within"],
-            typography: ["dark"],
-            width: ["hover", "focus"],
-        },
-    },
-
     plugins: [
-        require("@tailwindcss/line-clamp"),
         require("@tailwindcss/typography"),
         plugin(function ({ addBase, theme }) {
             addBase({

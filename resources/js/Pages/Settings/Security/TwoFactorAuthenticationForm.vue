@@ -97,8 +97,8 @@
     import XButton from '@/Components/Button'
     import XConfirmsPassword from '@/Components/ConfirmsPassword'
     import XDangerButton from '@/Components/DangerButton'
-    import { Inertia } from '@inertiajs/inertia'
-    import { usePage } from '@inertiajs/inertia-vue3'
+    import { router as Inertia } from '@inertiajs/vue3'
+    import { usePage } from '@inertiajs/vue3'
     import { computed, ref } from 'vue'
 
     export default {
@@ -114,7 +114,7 @@
             const disabling = ref(false)
             const qrCode = ref(null)
             const recoveryCodes = ref([])
-            const twoFactorEnabled = computed(() => !enabling.value && page.props.value.user.two_factor_enabled)
+            const twoFactorEnabled = computed(() => !enabling.value && page.props.user.two_factor_enabled)
             const enableTwoFactorAuthentication = () => {
                 enabling.value = true
 

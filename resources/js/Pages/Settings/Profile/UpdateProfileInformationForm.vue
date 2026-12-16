@@ -11,7 +11,7 @@
         <template #form>
             <!-- Profile Photo -->
             <div
-                v-if="page.props.value.jetstream.managesProfilePhotos"
+                v-if="page.props.jetstream.managesProfilePhotos"
                 class="col-span-6 p-4 bg-gray-100 rounded-md dark:bg-gray-800 sm:col-span-4"
             >
                 <!-- Profile Photo File Input -->
@@ -123,8 +123,8 @@
     import FSection from '@/Components/Form/Section'
     import XButton from '@/Components/Button'
     import { ref } from 'vue'
-    import { Inertia } from '@inertiajs/inertia'
-    import { useForm, usePage } from '@inertiajs/inertia-vue3'
+    import { router as Inertia } from '@inertiajs/vue3'
+    import { useForm, usePage } from '@inertiajs/vue3'
 
     export default {
         props: ['user'],
@@ -147,9 +147,9 @@
             const photo = ref(null)
             const photoPreview = ref(null)
             const updateProfileInformation = () => {
-                if (photo.value) form.value.photo = photo.value.files[0]
+                if (photo.value) form.photo = photo.value.files[0]
 
-                form.value.post(route('user-profile-information.update'), {
+                form.post(route('user-profile-information.update'), {
                     errorBag: 'updateProfileInformation',
                     preserveScroll: true
                 })

@@ -93,7 +93,7 @@
                     <f-url-input
                         ref="url"
                         label="URL"
-                        :prepend="page.props.value.appUrl"
+                        :prepend="page.props.appUrl"
                         v-model="form.slug"
                     />
                     <f-input-error :message="form.errors.slug" />
@@ -216,7 +216,7 @@ import {
     watchEffect,
 } from "vue";
 import hotkeys from "hotkeys-js";
-import { useForm, usePage } from "@inertiajs/inertia-vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 
 export default {
     emits: ["created", "saved"],
@@ -272,11 +272,11 @@ export default {
                 ? route("pen.update", props.pen)
                 : route("pen.store");
 
-            form.value[method](url, {
+            form[method](url, {
                 onSuccess: async () => {
                     if (!canSave && typeof navigator.clipboard !== "undefined")
                         navigator.clipboard.writeText(
-                            `${page.props.value.appUrl}/${form.value.slug}`
+                            `${page.props.appUrl}/${form.slug}`
                         );
 
                     await run();
@@ -291,15 +291,15 @@ export default {
 
         const confirmDeletion = () => (confirmingDeletion.value = true);
         const deletePen = () => {
-            form.value.delete(route("pen.destroy", props.pen), {
+            form.delete(route("pen.destroy", props.pen), {
                 preserveState: false,
                 onSuccess: () => closeDeleteModal(),
-                onFinish: () => deleteForm.value.reset(),
+                onFinish: () => deleteForm.reset(),
             });
         };
         const closeDeleteModal = () => {
             confirmingDeletion.value = false;
-            deleteForm.value.reset();
+            deleteForm.reset();
         };
 
         onMounted(() => {

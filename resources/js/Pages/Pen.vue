@@ -254,8 +254,8 @@ import {
     ref,
     watch,
 } from "vue";
-import { useForm, usePage } from "@inertiajs/inertia-vue3";
-import { useHead } from "@vueuse/head";
+import { useForm, usePage } from "@inertiajs/vue3";
+import { useHead } from "@unhead/vue";
 
 export default {
     props: {
@@ -307,7 +307,7 @@ export default {
         const paneWidth = ref(null);
         const message = ref("");
         const closeCanvas = () =>
-            form.value.content.includes("exitonclick") &&
+            form.content.includes("exitonclick") &&
             (showCanvas.value = false);
         const run = async () => {
             output.value = "";
@@ -315,13 +315,13 @@ export default {
 
             if (
                 ["import turtle", "from turtle import"].some((s) =>
-                    form.value.content.includes(s)
+                    form.content.includes(s)
                 )
             ) {
                 await loadEngine("skulpt");
                 showCanvas.value = true;
                 await nextTick();
-                await runCode(form.value.content, {
+                await runCode(form.content, {
                     use: "skulpt",
                     canvas: "canvas",
                 });
@@ -332,7 +332,7 @@ export default {
             }
 
             showCanvas.value = false;
-            await runCode(form.value.content, { use: "pyodide" });
+            await runCode(form.content, { use: "pyodide" });
         };
         const save = () => {
             const canSave = props.isCreator && props.pen;
@@ -341,20 +341,20 @@ export default {
             else saveRef.value.show = true;
         };
         const create = () => {
-            form.value.slug = props.slug;
-            form.value.title = "Untitled";
-            form.value.description = null;
-            form.value.content = `# Let's write some code`;
-            form.value.visibility = "public";
+            form.slug = props.slug;
+            form.title = "Untitled";
+            form.description = null;
+            form.content = `# Let's write some code`;
+            form.visibility = "public";
 
-            form.value.post(route("pen.store"), {
+            form.post(route("pen.store"), {
                 preserveState: false,
                 onSuccess: async () => {
                     const canCopy = typeof navigator.clipboard !== "undefined";
 
                     if (canCopy)
                         navigator.clipboard.writeText(
-                            `${page.props.value.appUrl}/${form.value.slug}`
+                            `${page.props.appUrl}/${form.slug}`
                         );
 
                     dirty.value = false;

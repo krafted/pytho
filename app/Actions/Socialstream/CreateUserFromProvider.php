@@ -6,56 +6,39 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use JoelButcher\Socialstream\Contracts\CreatesConnectedAccounts;
 use JoelButcher\Socialstream\Contracts\CreatesUserFromProvider;
-use Laravel\Jetstream\Features;
+use JoelButcher\Socialstream\Socialstream;
 use Laravel\Socialite\Contracts\User as ProviderUser;
 
 class CreateUserFromProvider implements CreatesUserFromProvider
 {
     /**
-     * The creates connected accounts instance.
-     *
-     * @var \JoelButcher\Socialstream\Contracts\CreatesConnectedAccounts
-     */
-    public $createsConnectedAccounts;
-
-    /**
      * Create a new action instance.
-     *
-     * @param  \JoelButcher\Socialstream\Contracts\CreatesConnectedAccounts  $createsConnectedAccounts
      */
-    public function __construct(CreatesConnectedAccounts $createsConnectedAccounts)
+    public function __construct(public CreatesConnectedAccounts $createsConnectedAccounts)
     {
-        $this->createsConnectedAccounts = $createsConnectedAccounts;
     }
 
     /**
      * Create a new user from a social provider user.
-     *
-     * @param  string  $provider
-     * @param  \Laravel\Socialite\Contracts\User  $providerUser
-     * @return \App\Models\User
      */
-    public function create(string $provider, ProviderUser $providerUser)
+    public function create(string $provider, ProviderUser $providerUser): User
     {
-        $check = User::where('username', $providerUser->getNickname())->first();
+        $nickname = $providerUser->getNickname();
+        $usernameTaken = $nickname && User::where('username', $nickname)->exists();
 
-        return DB::transaction(function () use ($check, $provider, $providerUser) {
+        return DB::transaction(function () use ($provider, $providerUser, $nickname, $usernameTaken) {
             return tap(User::create([
-                'name' => $providerUser->getName(),
-                'username' => !$check ? $providerUser->getNickname() ?? User::generateUsername() : User::generateUsername(),
+                'name' => $providerUser->getName() ?? $nickname,
+                'username' => ($nickname && ! $usernameTaken) ? $nickname : User::generateUsername(),
                 'email' => $providerUser->getEmail(),
             ]), function (User $user) use ($provider, $providerUser) {
                 $user->markEmailAsVerified();
 
-                if (Features::profilePhotos()) {
-                    $user->forceFill([
-                        'profile_photo_path' => $providerUser->getAvatar(),
-                    ]);
+                if (Socialstream::hasProviderAvatarsFeature() && $providerUser->getAvatar()) {
+                    $user->forceFill(['profile_photo_path' => $providerUser->getAvatar()])->save();
                 }
 
-                $user->switchConnectedAccount(
-                    $this->createsConnectedAccounts->create($user, $provider, $providerUser)
-                );
+                $this->createsConnectedAccounts->create($user, $provider, $providerUser);
             });
         });
     }

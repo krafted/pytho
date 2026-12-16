@@ -78,7 +78,7 @@ import XDangerButton from "@/Components/DangerButton";
 import XSecondaryButton from "@/Components/SecondaryButton";
 import XModal from "@/Components/Modal";
 import { ref } from "vue";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 
 export default {
     components: {
@@ -98,16 +98,16 @@ export default {
             setTimeout(() => password.value.focus(), 250);
         };
         const deleteUser = () => {
-            form.value.delete(route("current-user.destroy"), {
+            form.delete(route("current-user.destroy"), {
                 preserveScroll: true,
                 onSuccess: () => closeModal(),
                 onError: () => password.value.focus(),
-                onFinish: () => form.value.reset(),
+                onFinish: () => form.reset(),
             });
         };
         const closeModal = () => {
             confirmingUserDeletion.value = false;
-            form.value.reset();
+            form.reset();
         };
 
         return {

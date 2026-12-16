@@ -109,7 +109,7 @@
     import XModal from '@/Components/Modal'
     import XSecondaryButton from '@/Components/SecondaryButton'
     import { ref } from 'vue'
-    import { useForm } from '@inertiajs/inertia-vue3'
+    import { useForm } from '@inertiajs/vue3'
 
     export default {
         props: ['sessions'],
@@ -131,16 +131,16 @@
                 setTimeout(() => password.value.focus(), 250)
             }
             const logoutOtherBrowserSessions = () => {
-                form.value.delete(route('other-browser-sessions.destroy'), {
+                form.delete(route('other-browser-sessions.destroy'), {
                     preserveScroll: true,
                     onSuccess: () => closeModal(),
                     onError: () => password.value.focus(),
-                    onFinish: () => form.value.reset(),
+                    onFinish: () => form.reset(),
                 })
             }
             const closeModal = () => {
                 confirmingLogout.value = false
-                form.value.reset()
+                form.reset()
             }
 
             return {

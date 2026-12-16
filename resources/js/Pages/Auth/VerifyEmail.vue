@@ -57,7 +57,7 @@ import LAuth from "@/Layouts/Auth";
 import XButton from "@/Components/Button";
 import XLogo from "@/Components/Logo";
 import { computed } from "vue";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 
 export default {
     props: { status: String },
@@ -68,7 +68,7 @@ export default {
     },
     setup(props) {
         const form = useForm();
-        const submit = () => form.value.post(route("verification.send"));
+        const submit = () => form.post(route("verification.send"));
         const verificationLinkSent = computed(
             () => props.status === "verification-link-sent"
         );

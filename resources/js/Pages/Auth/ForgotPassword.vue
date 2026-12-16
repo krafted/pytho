@@ -52,7 +52,7 @@ import FValidationErrors from "@/Components/Form/ValidationErrors";
 import LAuth from "@/Layouts/Auth";
 import XButton from "@/Components/Button";
 import XLogo from "@/Components/Logo";
-import { useForm } from "@inertiajs/inertia-vue3";
+import { useForm } from "@inertiajs/vue3";
 
 export default {
     props: { status: String },
@@ -65,7 +65,7 @@ export default {
     },
     setup() {
         const form = useForm({ email: "" });
-        const submit = () => form.value.post(route("password.email"));
+        const submit = () => form.post(route("password.email"));
 
         return {
             form,
