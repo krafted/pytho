@@ -1,405 +1,178 @@
 <template>
-    <div class="bg-gray-100 dark:bg-gray-900">
-        <header class="px-16 pt-safe-top">
-            <div
-                class="flex items-center justify-between w-full max-w-5xl py-16 mx-auto  md:grid md:grid-cols-3 md:gap-3 pl-safe-left pr-safe-right"
-            >
-                <div class="flex items-center space-x-12">
-                    <x-logo class="-ml-2 text-3xl -top-0.5 px-3 h-14" />
-
-                    <button
-                        v-if="route().has('learn')"
-                        class="flex items-center space-x-2 font-semibold text-gray-700  dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                    >
-                        <span>Learn</span>
-
-                        <svg
-                            class="w-3 h-3 text-gray-500"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                        >
-                            <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                stroke-width="2"
-                                d="M19 9l-7 7-7-7"
-                            />
-                        </svg>
-                    </button>
-                </div>
-
+    <div class="landing">
+        <div class="sky">
+            <header class="wrap flex items-center justify-between gap-5 pt-safe-top">
+                <inertia-link href="/" class="brand flex items-center gap-2">
+                    <img src="/images/snake.png" width="42" height="42" alt="" />
+                    Pytho
+                </inertia-link>
                 <x-search
-                    additional-classes="bg-white dark:bg-gray-800 border-white dark:border-gray-800 shadow"
-                    placeholder="Search for anything"
+                    additional-classes="bg-white/60 border-slate-900/10 dark:bg-gray-800 dark:border-gray-700"
+                    placeholder="Search Pytho"
                 />
-
-                <div class="flex items-center justify-end space-x-6">
-                    <button
-                        id="searchButton"
-                        class="inline-flex font-semibold text-gray-700  md:hidden hover:underline dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        @click="showSearch = true"
-                    >
-                        Search
-                    </button>
-
-                    <inertia-link
-                        class="inline-flex font-semibold text-gray-700  hover:underline dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                        :href="route('login')"
-                    >
-                        Login
-                    </inertia-link>
-                </div>
-            </div>
-        </header>
-
-        <div class="px-16 mt-16">
-            <div class="w-full max-w-5xl mx-auto">
-                <div class="pl-safe-left pr-safe-right">
-                    <div class="flex items-center justify-between">
-                        <x-landing-illustration />
-
-                        <div class="flex-shrink-0 md:ml-24 lg:ml-32">
-                            <h1
-                                class="text-2xl font-bold leading-snug text-gray-700  sm:text-3xl md:text-4xl lg:text-5xl dark:text-gray-300"
-                            >
-                                Write, review, and share
-                                <br />
-                                your Python code
-                                <br />
-                                <span class="text-primary-500"
-                                    >in the browser</span
-                                >
-                            </h1>
-
-                            <div class="flex items-center mt-16 space-x-6">
-                                <inertia-link
-                                    class="inline-flex px-4 py-3 font-semibold text-gray-700 transition ease-in-out transform bg-white rounded-md shadow  focus:translate-y-0 hover:-translate-y-1 dark:bg-gray-1000 dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 hover:opacity-60 hover:shadow-md focus:opacity-100 duration-250"
-                                    :href="route('register')"
-                                >
-                                    Get started for free
-                                </inertia-link>
-
-                                <inertia-link
-                                    class="inline-flex font-semibold text-gray-700  hover:underline dark:text-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                                    :href="`${route('pen.show')}/?try`"
-                                    :preserve-state="false"
-                                >
-                                    Try it out
-                                </inertia-link>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="px-16 mt-64 bg-white dark:bg-gray-1000">
-            <div
-                class="absolute inset-x-0 top-0 py-24 transform -translate-y-1/2 skew-y-3 bg-white  md:-skew-y-3 dark:bg-gray-1000"
-            />
-
-            <div
-                class="w-full max-w-5xl py-24 mx-auto  md:py-40 pl-safe-left pr-safe-right"
-            >
-                <h3
-                    class="text-xl font-semibold text-gray-600  dark:text-gray-400"
-                >
-                    What's so great about Pytho?
-                </h3>
-                <h2
-                    class="mt-4 text-3xl font-bold text-gray-700  dark:text-gray-300"
-                >
-                    A fast, cross-device, shareable, and annotatable Python
-                    editor
-                </h2>
-
-                <div
-                    class="grid justify-center grid-cols-1 gap-6 mt-16  md:grid-cols-2 lg:grid-cols-4"
-                >
-                    <div
-                        class="flex items-start space-x-6  md:space-x-0 md:space-y-3 md:block"
-                    >
-                        <div
-                            class="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-lg  bg-primary-200 text-primary-700 dark:bg-primary-500 dark:text-primary-900"
-                        >
-                            <svg
-                                class="w-6 h-6"
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
-                                />
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h3
-                                class="
-                                    my-2.5
-                                    text-xl
-                                    font-semibold
-                                    text-gray-700
-                                    dark:text-gray-300
-                                "
-                            >
-                                Write
-                            </h3>
-                            <p class="text-gray-600 dark:text-gray-400">
-                                Compose and run your Python 3 code with fast
-                                output in a split-pane, mobile-friendly layout.
-                            </p>
-                        </div>
-                    </div>
-                    <div
-                        class="flex items-start space-x-6  md:space-x-0 md:space-y-3 md:block"
-                    >
-                        <div
-                            class="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-lg  bg-primary-200 text-primary-700 dark:bg-primary-500 dark:text-primary-900"
-                        >
-                            <svg
-                                class="w-6 h-6"
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
-                                />
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h3
-                                class="
-                                    my-2.5
-                                    text-xl
-                                    font-semibold
-                                    text-gray-700
-                                    dark:text-gray-300
-                                "
-                            >
-                                Review
-                            </h3>
-                            <p class="text-gray-600 dark:text-gray-400">
-                                Leave comments on pieces of code for your peers
-                                to or comment on your own code to keep track of
-                                it.
-                            </p>
-                        </div>
-                    </div>
-                    <div
-                        class="flex items-start space-x-6  md:space-x-0 md:space-y-3 md:block"
-                    >
-                        <div
-                            class="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-lg  bg-primary-200 text-primary-700 dark:bg-primary-500 dark:text-primary-900"
-                        >
-                            <svg
-                                class="w-6 h-6"
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"
-                                />
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h3
-                                class="
-                                    my-2.5
-                                    text-xl
-                                    font-semibold
-                                    text-gray-700
-                                    dark:text-gray-300
-                                "
-                            >
-                                Share
-                            </h3>
-                            <p class="text-gray-600 dark:text-gray-400">
-                                Make your code private to keep it to yourself,
-                                or make it unlisted or public to share it with
-                                the world.
-                            </p>
-                        </div>
-                    </div>
-                    <div
-                        class="flex items-start space-x-6  md:space-x-0 md:space-y-3 md:block"
-                    >
-                        <div
-                            class="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-lg  bg-primary-200 text-primary-700 dark:bg-primary-500 dark:text-primary-900"
-                        >
-                            <svg
-                                class="w-6 h-6"
-                                xmlns="http://www.w3.org/2000/svg"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                            >
-                                <path
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="2"
-                                    d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
-                                />
-                            </svg>
-                        </div>
-
-                        <div>
-                            <h3
-                                class="
-                                    my-2.5
-                                    text-xl
-                                    font-semibold
-                                    text-gray-700
-                                    dark:text-gray-300
-                                "
-                            >
-                                More
-                            </h3>
-                            <p class="text-gray-600 dark:text-gray-400">
-                                Enjoy other features, like editor preferences
-                                and your profile, with your recent activity and
-                                pens
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div
-                class="absolute inset-x-0 bottom-0 py-24 transform translate-y-1/2 skew-y-3 bg-white  md:-skew-y-3 dark:bg-gray-1000"
-            />
-        </div>
-
-        <div class="px-16 pt-6 pb-24 mt-64">
-            <div class="w-full max-w-5xl mx-auto pl-safe-left pr-safe-right">
-                <div class="grid grid-cols-3 gap-3">
-                    <p class="font-medium text-gray-500">
-                        &copy;
-                        <inertia-link
-                            class=" hover:underline focus:ring-2 focus:outline-none focus:ring-primary-500"
-                            :href="route('pen.show')"
-                            >Pytho</inertia-link
-                        >
-                    </p>
-
-                    <p
-                        class="flex items-center justify-center invisible w-0 h-0 text-gray-500 opacity-0  md:visible md:opacity-100 md:w-auto md:h-auto"
-                    >
-                        Made with&nbsp;
-                        <svg
-                            class="flex-shrink-0 w-4 h-4  text-primary-500 animate-beat"
-                            xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 20 20"
-                            fill="currentColor"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
-                                clip-rule="evenodd"
-                            />
+                <nav class="flex items-center gap-4 sm:gap-7 font-semibold">
+                    <button id="searchButton" class="md:hidden" aria-label="Search" @click="showSearch = true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="10" cy="10" r="7" />
+                            <path d="m15 15 6 6" />
                         </svg>
-                        &nbsp;by&nbsp;<a
-                            class="font-medium  hover:underline focus:ring-2 focus:outline-none focus:ring-primary-500"
-                            href="https://krafted.dev"
-                            target="_blank"
-                            rel="noopener"
-                            >Krafted</a
-                        >
-                    </p>
+                    </button>
+                    <inertia-link class="hover:underline" :href="route('login')">Log in</inertia-link>
+                    <inertia-link class="signup" :href="route('register')">Sign up</inertia-link>
+                </nav>
+            </header>
 
-                    <p class="space-x-3 font-medium text-right text-gray-500">
-                        <inertia-link
-                            class=" hover:underline focus:ring-2 focus:outline-none focus:ring-primary-500"
-                            :href="route('terms.show')"
-                            >Terms</inertia-link
-                        >
-                        <inertia-link
-                            class=" hover:underline focus:ring-2 focus:outline-none focus:ring-primary-500"
-                            :href="route('privacy.show')"
-                            >Privacy</inertia-link
-                        >
+            <main class="wrap grid items-center gap-10 lg:grid-cols-2">
+                <div>
+                    <h1>Python in<br />your browser<span>.</span></h1>
+                    <p class="intro">
+                        Run Python, share your code, and leave
+                        comments on any line. No setup needed.
                     </p>
+                    <div class="flex flex-wrap items-center gap-x-7 gap-y-4 font-semibold">
+                        <inertia-link class="start" :href="route('pen.show', { _query: { try: '' } })">
+                            Open editor
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M3 12h17m-7-7 7 7-7 7" />
+                            </svg>
+                        </inertia-link>
+                        <inertia-link class="underline underline-offset-4 hover:no-underline" :href="route('register')">
+                            Sign up free
+                        </inertia-link>
+                    </div>
                 </div>
-
-                <p
-                    class="flex items-center justify-center mt-6 text-gray-500  md:hidden"
-                >
-                    Made with&nbsp;
-                    <svg
-                        class="flex-shrink-0 w-4 h-4  text-primary-500 animate-beat"
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                    >
-                        <path
-                            fill-rule="evenodd"
-                            d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
-                            clip-rule="evenodd"
-                        />
-                    </svg>
-                    &nbsp;by&nbsp;<a
-                        class="font-medium  hover:underline focus:ring-2 focus:outline-none focus:ring-primary-500"
-                        href="https://krafted.dev"
-                        target="_blank"
-                        rel="noopener"
-                        >Krafted</a
-                    >
-                </p>
-            </div>
+                <landing-demo />
+            </main>
         </div>
 
+        <section class="wrap grid gap-9 py-16 md:grid-cols-3" aria-label="Editor features">
+            <div v-for="feature in features" :key="feature.title">
+                <h2 class="flex items-center gap-3 text-xl font-bold">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
+                        <path :d="feature.icon" />
+                    </svg>
+                    {{ feature.title }}
+                </h2>
+                <p class="mt-3 leading-relaxed opacity-80">{{ feature.copy }}</p>
+            </div>
+        </section>
+
+        <footer class="wrap flex flex-wrap justify-between gap-4 border-t border-current/20 py-8 text-sm">
+            <span>© Pytho by <a class="hover:underline" href="https://krafted.dev">Krafted</a></span>
+            <div class="flex gap-5">
+                <inertia-link class="hover:underline" :href="route('terms.show')">Terms</inertia-link>
+                <inertia-link class="hover:underline" :href="route('privacy.show')">Privacy</inertia-link>
+            </div>
+        </footer>
         <x-preferences />
     </div>
 </template>
 
-<script>
-import XLandingIllustration from "@/Components/LandingIllustration";
-import XLogo from "@/Components/Logo";
+<script setup>
+import { provide, ref } from "vue";
+import LandingDemo from "@/Components/LandingDemo";
 import XPreferences from "@/Components/Preferences";
 import XSearch from "@/Components/Search";
-import { provide, ref } from "vue";
 
-export default {
-    props: [
-        "appUrl",
-        "errorBags",
-        "errors",
-        "jetstream",
-        "socialstream",
-        "user",
-    ],
-    components: {
-        XLandingIllustration,
-        XLogo,
-        XPreferences,
-        XSearch,
+defineProps(["appUrl", "errorBags", "errors", "jetstream", "socialstream", "user", "status", "head"]);
+const showSearch = ref(false);
+provide("showPreferences", ref(false));
+provide("showSearch", showSearch);
+
+const features = [
+    {
+        title: "Run Python anywhere",
+        copy: "Start coding on a phone, tablet, or laptop. Python 3 runs locally in your browser with no installation.",
+        icon: "m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18",
     },
-    setup() {
-        const showPreferences = ref(false);
-        const showSearch = ref(false);
-
-        provide("showPreferences", showPreferences);
-        provide("showSearch", showSearch);
-
-        return { showSearch };
+    {
+        title: "Review line by line",
+        copy: "Select a few lines of code and add a comment so others can see exactly what you mean.",
+        icon: "M3 4h18v13H9l-6 4V4Zm5 5h8m-8 4h5",
     },
-};
+    {
+        title: "Share on your terms",
+        copy: "Keep a project private, send a link to a friend, or make your code public for anyone to find.",
+        icon: "M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2",
+    },
+];
 </script>
+
+<style scoped>
+.landing {
+    --ink: #102b38;
+    color: var(--ink);
+    background: #fcfcf5;
+}
+.sky {
+    background: linear-gradient(#d4f1ff, #ecfbff 55%, #fff5c9);
+    padding-bottom: clamp(185px, 19vw, 380px);
+}
+.sky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url(/images/valley.png) center bottom / min(100%, 2000px) auto no-repeat;
+}
+.sky::before, .brand img { image-rendering: pixelated; }
+.wrap {
+    width: min(88%, 1160px);
+    margin-inline: auto;
+}
+header { min-height: 100px; }
+.brand {
+    font: 800 32px/1 Arial, sans-serif;
+    letter-spacing: -1.7px;
+}
+header :deep(#searchContainer) { margin-left: auto; max-width: 260px; }
+.signup, .start {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    border: 2px solid #102b38;
+    border-radius: 9px;
+    transition: transform .15s;
+}
+.signup { background: #102b38; color: white; padding: 8px 19px; }
+.start {
+    background: #ffcf38;
+    color: #102b38;
+    box-shadow: 0 4px #102b38;
+    font-size: 18px;
+    padding: 14px 23px;
+}
+.signup:hover, .start:hover { transform: translateY(-2px); }
+main { padding-block: clamp(46px, 5vw, 90px) 20px; }
+h1 {
+    font: 800 clamp(56px, 6.5vw, 88px)/.99 Arial, sans-serif;
+    letter-spacing: -.075em;
+}
+h1 span { color: #168574; }
+.intro {
+    max-width: 425px;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.55;
+    margin: 25px 0 32px;
+}
+:global(.dark .landing) { background: #10232e; color: #ecfbff; }
+:global(.dark .landing .sky) { background: linear-gradient(#10232e, #183a54 65%, #a68397); }
+:global(.dark .landing .sky::before) { filter: brightness(.65) hue-rotate(20deg); }
+:global(.dark .landing .signup) { border-color: #93c5cd; }
+@media (max-width: 1023px) {
+    main { max-width: 580px; padding-top: 30px; }
+    h1 { font-size: clamp(42px, 12.5vw, 84px); }
+    .sky::before { background-size: max(100%, 830px) auto; }
+}
+@media (max-width: 767px) {
+    header { min-height: 78px; font-size: 14px; }
+    header :deep(#searchContainer) { max-width: none; }
+    .sky::before { background-position: 61% bottom; }
+    header :deep(input) { background: #fff; color: var(--ink); }
+    .brand { font-size: 25px; gap: 4px; }
+    .brand img { width: 32px; }
+    .signup { padding: 6px 10px; }
+    .start { padding: 12px 16px; font-size: 16px; }
+    .intro { margin: 20px 0 24px; }
+}
+</style>
