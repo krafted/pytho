@@ -32,7 +32,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import CodeMirror from "codemirror";
-import workerUrl from "@/Utils/landing.worker.js?worker&url";
 import "codemirror/mode/python/python";
 
 const example = `# Commits this week
@@ -74,7 +73,14 @@ function run() {
     if (running.value) return;
     running.value = true;
     output.value = "Running…";
-    worker = new Worker(workerUrl, { type: "module" });
+    try {
+        // The worker entry must share the page origin even when Vite runs on another port.
+        worker = new Worker("/landing.worker.js", { type: "module" });
+    } catch {
+        output.value = "Could not start Python. Try again.";
+        running.value = false;
+        return;
+    }
     worker.onmessage = ({ data }) => {
         output.value = data || "No output";
         dispose();
@@ -83,7 +89,7 @@ function run() {
         output.value = "Could not load Python. Try again.";
         dispose();
     };
-    worker.postMessage(code.getValue());
+    worker.postMessage({ code: code.getValue(), baseUrl: import.meta.env.VITE_PYODIDE_BASE_URL });
 }
 
 function dispose() {

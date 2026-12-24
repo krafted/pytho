@@ -1,6 +1,6 @@
 // Keep example runs isolated from the full editor and interruptible with Stop.
-self.onmessage = async ({ data: code }) => {
-    const indexURL = new URL(import.meta.env.VITE_PYODIDE_BASE_URL || "/pyodide/", self.location.origin);
+self.onmessage = async ({ data: { code, baseUrl } }) => {
+    const indexURL = new URL(baseUrl || "/pyodide/", self.location.origin);
     const limit = 10000;
     let output = "";
     const decoder = new TextDecoder();
@@ -12,7 +12,7 @@ self.onmessage = async ({ data: code }) => {
         return bytes.length;
     }
     try {
-        await import(/* @vite-ignore */ new URL("pyodide.js", indexURL).href);
+        await import(new URL("pyodide.js", indexURL).href);
         const python = await self.loadPyodide({ indexURL: indexURL.href });
         python.setStdout({ write });
         python.setStderr({ write });
