@@ -2,15 +2,23 @@
 self.onmessage = async ({ data: code }) => {
     const indexURL = new URL(import.meta.env.VITE_PYODIDE_BASE_URL || "/pyodide/", self.location.origin);
     let output = "";
-    function write(line) {
-        if (output.length < 10000) output += line + "\n";
+    const decoder = new TextDecoder();
+    function write(bytes) {
+        if (output.length < 10000) output += decoder.decode(bytes, { stream: true });
+        return bytes.length;
     }
     try {
         await import(/* @vite-ignore */ new URL("pyodide.js", indexURL).href);
-        const python = await self.loadPyodide({ indexURL: indexURL.href, stdout: write, stderr: write });
-        await python.runPythonAsync(code);
+        const python = await self.loadPyodide({ indexURL: indexURL.href });
+        python.setStdout({ write });
+        python.setStderr({ write });
+        try {
+            await python.runPythonAsync(code);
+        } finally {
+            python.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()");
+        }
     } catch (error) {
-        write(error.message);
+        if (output.length < 10000) output += error.message;
     }
     self.postMessage(output.trimEnd());
 };
