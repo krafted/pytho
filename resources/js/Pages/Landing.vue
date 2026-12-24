@@ -1,16 +1,10 @@
 <template>
-    <div class="landing">
-        <div class="sky">
-            <header class="wrap flex items-center justify-between gap-5 pt-safe-top">
-                <inertia-link href="/" class="brand flex items-center gap-2">
-                    <img src="/images/snake.png" width="42" height="42" alt="" />
-                    Pytho
-                </inertia-link>
-                <x-search
-                    additional-classes="bg-white/60 border-slate-900/10 dark:bg-gray-800 dark:border-gray-700"
-                    placeholder="Search Pytho"
-                />
-                <nav class="flex items-center gap-4 sm:gap-7 font-semibold">
+    <div class="min-h-screen bg-white text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+        <header class="border-b border-gray-100 dark:border-gray-800 pt-safe-top">
+            <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 md:grid md:grid-cols-3 md:px-10">
+                <x-logo class="-ml-2 h-10 justify-self-start px-2 text-xl" />
+                <x-search placeholder="Search" />
+                <nav class="flex items-center justify-end gap-5 text-sm font-medium">
                     <button id="searchButton" class="md:hidden" aria-label="Search" @click="showSearch = true">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <circle cx="10" cy="10" r="7" />
@@ -18,47 +12,48 @@
                         </svg>
                     </button>
                     <inertia-link class="hover:underline" :href="route('login')">Log in</inertia-link>
-                    <inertia-link class="signup" :href="route('register')">Sign up</inertia-link>
+                    <inertia-link class="rounded-md border border-gray-200 px-4 py-2 hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" :href="route('register')">
+                        Sign up
+                    </inertia-link>
                 </nav>
-            </header>
+            </div>
+        </header>
 
-            <main class="wrap grid items-center gap-10 lg:grid-cols-2">
-                <div>
-                    <h1>Python in<br />your browser<span>.</span></h1>
-                    <p class="intro">
-                        Run Python, share your code, and leave
-                        comments on any line. No setup needed.
-                    </p>
-                    <div class="flex flex-wrap items-center gap-x-7 gap-y-4 font-semibold">
-                        <inertia-link class="start" :href="route('pen.show', { _query: { try: '' } })">
-                            Open editor
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <path d="M3 12h17m-7-7 7 7-7 7" />
-                            </svg>
-                        </inertia-link>
-                        <inertia-link class="underline underline-offset-4 hover:no-underline" :href="route('register')">
-                            Sign up free
-                        </inertia-link>
-                    </div>
-                </div>
-                <landing-demo />
-            </main>
-        </div>
+        <main>
+            <div class="mx-auto px-5 pb-14 pt-16 text-center md:pb-16 md:pt-24">
+                <h1 class="font-semibold">
+                    Python in your <span class="whitespace-nowrap">browser.<span class="caret" aria-hidden="true" /></span>
+                </h1>
+                <p class="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-gray-600 dark:text-gray-400">
+                    Write, run, and share Python code. Leave comments on any line, from any device. No setup required.
+                </p>
+                <inertia-link class="mt-8 inline-flex items-center gap-3 rounded-lg bg-gray-900 px-5 py-3 font-medium text-white transition hover:bg-gray-700 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white"
+                    :href="route('pen.show', { _query: { try: '' } })">
+                    Open editor
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M3 12h17m-7-7 7 7-7 7" />
+                    </svg>
+                </inertia-link>
+            </div>
+            <div class="preview px-4">
+                <landing-demo class="mx-auto max-w-5xl" />
+            </div>
+        </main>
 
         <section class="wrap grid gap-9 py-16 md:grid-cols-3" aria-label="Editor features">
             <div v-for="feature in features" :key="feature.title">
-                <h2 class="flex items-center gap-3 text-xl font-bold">
+                <h2 class="flex items-center gap-3 text-lg font-medium">
                     <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true">
                         <path :d="feature.icon" />
                     </svg>
                     {{ feature.title }}
                 </h2>
-                <p class="mt-3 leading-relaxed opacity-80">{{ feature.copy }}</p>
+                <p class="mt-3 leading-relaxed text-gray-600 dark:text-gray-400">{{ feature.copy }}</p>
             </div>
         </section>
 
-        <footer class="wrap flex flex-wrap justify-between gap-4 border-t border-current/20 py-8 text-sm">
+        <footer class="wrap flex flex-wrap justify-between gap-4 border-t border-gray-200 dark:border-gray-800 py-8 text-sm">
             <span>© Pytho by <a class="hover:underline" href="https://krafted.dev">Krafted</a></span>
             <div class="flex gap-5">
                 <inertia-link class="hover:underline" :href="route('terms.show')">Terms</inertia-link>
@@ -71,6 +66,7 @@
 
 <script setup>
 import { provide, ref } from "vue";
+import XLogo from "@/Components/Logo";
 import LandingDemo from "@/Components/LandingDemo";
 import XPreferences from "@/Components/Preferences";
 import XSearch from "@/Components/Search";
@@ -100,79 +96,36 @@ const features = [
 </script>
 
 <style scoped>
-.landing {
-    --ink: #102b38;
-    color: var(--ink);
-    background: #fcfcf5;
-}
-.sky {
-    background: linear-gradient(#d4f1ff, #ecfbff 55%, #fff5c9);
-    padding-bottom: clamp(185px, 19vw, 380px);
-}
-.sky::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url(/images/valley.png) center bottom / min(100%, 2000px) auto no-repeat;
-}
-.sky::before, .brand img { image-rendering: pixelated; }
 .wrap {
-    width: min(88%, 1160px);
+    width: min(90%, 1024px);
     margin-inline: auto;
 }
-header { min-height: 100px; }
-.brand {
-    font: 800 32px/1 Arial, sans-serif;
-    letter-spacing: -1.7px;
-}
-header :deep(#searchContainer) { margin-left: auto; max-width: 260px; }
-.signup, .start {
-    display: inline-flex;
-    align-items: center;
-    gap: 18px;
-    border: 2px solid #102b38;
-    border-radius: 9px;
-    transition: transform .15s;
-}
-.signup { background: #102b38; color: white; padding: 8px 19px; }
-.start {
-    background: #ffcf38;
-    color: #102b38;
-    box-shadow: 0 4px #102b38;
-    font-size: 18px;
-    padding: 14px 23px;
-}
-.signup:hover, .start:hover { transform: translateY(-2px); }
-main { padding-block: clamp(46px, 5vw, 90px) 20px; }
 h1 {
-    font: 800 clamp(56px, 6.5vw, 88px)/.99 Arial, sans-serif;
-    letter-spacing: -.075em;
+    font-size: clamp(44px, 6vw, 76px);
+    letter-spacing: -.055em;
+    line-height: 1.1;
+    text-wrap: balance;
 }
-h1 span { color: #168574; }
-.intro {
-    max-width: 425px;
-    font-size: clamp(18px, 1.5vw, 21px);
-    line-height: 1.55;
-    margin: 25px 0 32px;
+.caret {
+    display: inline-block;
+    width: .045em;
+    height: .95em;
+    margin-left: .09em;
+    vertical-align: -.12em;
+    @apply bg-primary-500;
 }
-:global(.dark .landing) { background: #10232e; color: #ecfbff; }
-:global(.dark .landing .sky) { background: linear-gradient(#10232e, #183a54 65%, #a68397); }
-:global(.dark .landing .sky::before) { filter: brightness(.65) hue-rotate(20deg); }
-:global(.dark .landing .signup) { border-color: #93c5cd; }
-@media (max-width: 1023px) {
-    main { max-width: 580px; padding-top: 30px; }
-    h1 { font-size: clamp(42px, 12.5vw, 84px); }
-    .sky::before { background-size: max(100%, 830px) auto; }
+.preview::before {
+    content: "";
+    position: absolute;
+    inset: -60px 0;
+    background: radial-gradient(currentColor .75px, transparent 1px) center / 16px 16px;
+    opacity: .13;
+    mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
 }
 @media (max-width: 767px) {
-    header { min-height: 78px; font-size: 14px; }
-    header :deep(#searchContainer) { max-width: none; }
-    .sky::before { background-position: 61% bottom; }
-    header :deep(input) { background: #fff; color: var(--ink); }
-    .brand { font-size: 25px; gap: 4px; }
-    .brand img { width: 32px; }
-    .signup { padding: 6px 10px; }
-    .start { padding: 12px 16px; font-size: 16px; }
-    .intro { margin: 20px 0 24px; }
+    header :deep(#searchContainer) {
+        inset-inline: 1rem;
+        width: auto;
+    }
 }
 </style>

@@ -1,22 +1,30 @@
 <template>
-    <section aria-label="Try Python" class="demo min-w-0 overflow-hidden rounded-2xl font-mono">
-        <div class="flex items-center justify-between px-5 py-3 border-b border-white/10">
-            <span class="flex items-center gap-3 text-sm">
-                <span class="text-yellow-300 font-bold">&gt;_</span> main.py
-            </span>
-            <button class="flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold"
-                :class="running ? 'bg-red-300' : 'bg-yellow-300 hover:bg-yellow-200'"
-                @click="running ? stop() : run()">
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
-                    <path :d="running ? 'M1 1h10v10H1z' : 'M1 0l10 6L1 12z'" />
-                </svg>
-                {{ running ? "Stop" : "Run" }}
-            </button>
+    <section aria-label="Try Python" class="demo grid overflow-hidden rounded-xl border border-gray-200 bg-white font-mono dark:border-gray-700 dark:bg-gray-900 md:grid-cols-2">
+        <div class="min-w-0">
+            <div class="toolbar">
+                <h2>Editor</h2>
+                <button class="flex items-center gap-2 rounded-md px-3 py-1.5 font-sans text-sm font-medium text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800"
+                    @click="running ? stop() : run()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="1.6" />
+                        <path :d="running ? 'M9 9h6v6H9z' : 'M10 7.5l7 4.5-7 4.5z'" fill="currentColor" />
+                    </svg>
+                    {{ running ? "Stop" : "Run" }}
+                </button>
+            </div>
+            <div ref="editor" class="code" />
         </div>
-        <div ref="editor" class="code" />
-        <div class="console px-5 py-4 border-t border-white/10">
-            <h2 class="text-xs uppercase tracking-widest text-slate-400">Output</h2>
-            <pre aria-live="polite" class="mt-2 overflow-auto whitespace-pre-wrap break-words">{{ output }}</pre>
+        <div class="min-w-0 border-t border-gray-200 dark:border-gray-700 md:border-l md:border-t-0">
+            <div class="toolbar">
+                <h2>Output</h2>
+                <button class="rounded-md p-2 hover:bg-gray-100 dark:hover:bg-gray-800" title="Clear output" aria-label="Clear output"
+                    :disabled="running" @click="output = ''">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                        <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+                    </svg>
+                </button>
+            </div>
+            <pre aria-live="polite" class="overflow-auto whitespace-pre-wrap break-words px-6 py-5 text-gray-700 dark:text-gray-300">{{ output }}</pre>
         </div>
     </section>
 </template>
@@ -27,13 +35,20 @@ import CodeMirror from "codemirror";
 import workerUrl from "@/Utils/landing.worker.js?worker&url";
 import "codemirror/mode/python/python";
 
-const example = `def greet(name):
-    return f"Hello, {name}!"
+const example = `# Commits this week
+days = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+commits = [4, 9, 6, 12, 7]
 
-for name in ["World", "Pytho"]:
-    print(greet(name))`;
+for day, count in zip(days, commits):
+    bar = "▰" * count
+    print(f"{day}  {bar}  {count}")`;
+
 const editor = ref(null);
-const output = ref("Hello, World!\nHello, Pytho!");
+const output = ref(`Mon  ▰▰▰▰  4
+Tue  ▰▰▰▰▰▰▰▰▰  9
+Wed  ▰▰▰▰▰▰  6
+Thu  ▰▰▰▰▰▰▰▰▰▰▰▰  12
+Fri  ▰▰▰▰▰▰▰  7`);
 const running = ref(false);
 let code;
 let worker;
@@ -42,7 +57,8 @@ onMounted(() => {
     code = CodeMirror(editor.value, {
         value: example,
         mode: "python",
-        theme: "landing",
+        theme: "custom",
+        lineWrapping: true,
         screenReaderLabel: "Edit Python example",
         lineNumbers: true,
         indentUnit: 4,
@@ -85,27 +101,23 @@ onBeforeUnmount(dispose);
 
 <style scoped>
 .demo {
-    background: #152634;
-    color: #edf6ff;
-    box-shadow: 0 6px 0 #091a26, 0 22px 36px -12px #18344c55;
-    border: 2px solid #091a26;
     font-size: clamp(13px, 1.2vw, 16px);
+    line-height: 1.9;
+    box-shadow: 0 20px 55px -24px rgb(0 0 0 / .17), 0 3px 8px rgb(0 0 0 / .04);
 }
-button { color: #102b38; }
-.code { height: 13em; line-height: 1.85; }
-.code :deep(.CodeMirror) { color: inherit; padding-top: 1em; }
-.code :deep(.CodeMirror-gutters) { background: #152634; border: none; }
-.code :deep(.CodeMirror-linenumber) { color: #8597aa; padding-left: 6px; }
-.code :deep(.CodeMirror-cursor) { border-color: white; }
-.code :deep(.CodeMirror-selected) { background: #345471; }
-.code :deep(.cm-keyword) { color: #fa93bc; }
-.code :deep(.cm-def), .code :deep(.cm-builtin) { color: #83cbff; }
-.code :deep(.cm-string) { color: #a6e3ab; }
-.code :deep(.cm-number) { color: #ffcf6d; }
-.console { background: #0e1c28; color: #a6e3ab; }
-pre { height: 3.5em; line-height: 1.65; }
-@media (max-width: 420px) {
-    .demo { font-size: 12px; }
+.toolbar {
+    @apply flex h-12 items-center justify-between border-b border-gray-100 pl-5 pr-3 text-xs uppercase text-gray-600 dark:border-gray-800 dark:text-gray-400;
+}
+.code, pre { height: 17em; }
+.code :deep(.CodeMirror-lines) { padding-top: 1.25rem; }
+.code :deep(.CodeMirror-code > div) { padding-right: 0; }
+.code :deep(.CodeMirror-linenumber) { @apply text-gray-400 dark:text-gray-500; }
+@media (max-width: 950px) {
+    .code { height: 20em; }
     .code :deep(.CodeMirror-gutter) { padding-inline: 0; }
+    .code :deep(.CodeMirror-linenumber) { padding-left: 4px; }
+}
+@media (max-width: 767px) {
+    pre { height: 13em; }
 }
 </style>
